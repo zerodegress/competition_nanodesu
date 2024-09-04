@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["crates/bit_chassis"]
+
+[workspace.dependencies]
+tokio = { version = "1.40.0", features = ["full"] }
+serde = { version = "1", features = ["derive"]}
+anyhow = "1"
+thiserror = "1"
