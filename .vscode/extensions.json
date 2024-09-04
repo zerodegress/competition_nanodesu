@@ -1,0 +1,11 @@
+{
+    "recommendations": [
+        "twxs.cmake",
+        "rust-lang.rust-analyzer",
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-python.python",
+        "redhat.vscode-xml",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml"
+    ]
+}
