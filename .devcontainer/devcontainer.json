@@ -1,0 +1,6 @@
+{
+    "name": "nanodesu-dev",
+    "build": {
+        "dockerfile": "Dockerfile"
+    }
+}
