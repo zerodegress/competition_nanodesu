@@ -1,6 +1,7 @@
 ARG DOCKER_REGISTRY=dockerpull.com
 ARG DEBIAN_FRONTEND=noninteractive
 ARG GITHUB_IMAGE=github.hscsec.cn
+ARG USER=nanodesu
 
 FROM ${DOCKER_REGISTRY}/rust:1.81-bullseye AS rust
 
@@ -18,7 +19,6 @@ ENV RUSTUP_HOME=/usr/local/rustup \
 
 ENV UV_INDEX_URL=${PYPI_INDEX_URL}
 
-COPY ./scripts /tmp/dockerbuild/scripts
 COPY ./cargo_config.toml "$CARGO_HOME/config.toml"
 
 COPY ./ubuntu-sources.list /etc/apt/sources.list
@@ -30,8 +30,10 @@ RUN set -eux; \
     apt-get update && apt-get install -y curl gnupg2; \
     curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key  -o /usr/share/keyrings/ros-archive-keyring.gpg; \
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu jammy main" | tee /etc/apt/sources.list.d/ros2-latest.list > /dev/null; \
-    apt-get update && apt-get install -y python3-colcon-common-extensions; \
-    echo "source /opt/ros/iron/setup.bash" >> ~/.bashrc
+    apt-get update && apt-get install -y python3-colcon-common-extensions;
+
+RUN set -eux; \
+    rustup component add clippy;
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/bin/uv
 
@@ -51,6 +53,15 @@ ARG GITHUB_IMAGE
 RUN pip3 install "git+https://$GITHUB_IMAGE/colcon/colcon-ros-cargo.git"; \
     pip3 install "git+https://$GITHUB_IMAGE/colcon/colcon-cargo.git";
 
-RUN rm -rf /tmp/dockerbuild
+ARG USER
+RUN useradd -m -s /bin/bash ${USER}; \
+    usermod -aG sudo ${USER}; \
+    echo "${USER} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/newroot; \
+    chown -R zerodegress /usr/local/rustup; \
+    chown -R zerodegress /usr/local/cargo;
+
+USER ${USER}
+
+RUN echo "source /opt/ros/iron/setup.bash" >> ~/.bashrc
 
 WORKDIR /workspace

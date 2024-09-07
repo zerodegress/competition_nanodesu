@@ -1,6 +1,27 @@
 {
     "name": "nanodesu-dev",
     "build": {
-        "dockerfile": "Dockerfile"
+        "dockerfile": "Dockerfile",
+        "args": {
+            "USER": "${localEnv:USER}"
+        }
+    },
+    "runArgs": [
+        "--user",
+        "${localEnv:USER}"
+    ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "twxs.cmake",
+                "rust-lang.rust-analyzer",
+                "llvm-vs-code-extensions.vscode-clangd",
+                "ms-python.python",
+                "redhat.vscode-xml",
+                "redhat.vscode-yaml",
+                "tamasfe.even-better-toml",
+                "ms-azuretools.vscode-docker"
+            ]
+        }
     }
 }
