@@ -10,3 +10,4 @@
 .vscode/*
 !.vscode/extensions.json
 .cache
+nanodesu_ws/.cargo

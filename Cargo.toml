@@ -1,9 +1,11 @@
 [workspace]
 resolver = "2"
-members = ["crates/bit_chassis"]
+members = ["nanodesu_ws/src/nanodesu_test_rust"]
 
 [workspace.dependencies]
-tokio = { version = "1.40.0", features = ["full"] }
+tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"]}
 anyhow = "1"
 thiserror = "1"
+futures = "0.3.30"
+r2r = "0.9.0"
