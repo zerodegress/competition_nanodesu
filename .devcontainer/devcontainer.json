@@ -8,7 +8,8 @@
     },
     "runArgs": [
         "--user",
-        "${localEnv:USER}"
+        "${localEnv:USER}",
+        "--net=host"
     ],
     "customizations": {
         "vscode": {
