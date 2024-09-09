@@ -1,0 +1,7 @@
+<launch>
+	<node name="mirobot_Pub_node" pkg="mirobot_urdf_2" type="mirobot_Pub_node" respawn="true" />
+	<node name="mirobot_arm_controller_node" pkg="mirobot_urdf_2" type="mirobot_arm_controller_node" respawn="true" />
+        <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" respawn="true" output="screen" />
+        <include file = "$(find mirobot_moveit_config)/launch/mirobot_moveit.launch"/>
+
+</launch>
