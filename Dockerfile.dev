@@ -19,9 +19,9 @@ ENV RUSTUP_HOME=/usr/local/rustup \
 
 ENV UV_INDEX_URL=${PYPI_INDEX_URL}
 
-COPY ./cargo_config.toml "$CARGO_HOME/config.toml"
+COPY dockerfiles/cargo_config.toml "$CARGO_HOME/config.toml"
 
-COPY ./ubuntu-sources.list /etc/apt/sources.list
+COPY dockerfiles/ubuntu-sources.list /etc/apt/sources.list
 
 COPY --from=rust /usr/local/rustup /usr/local/rustup
 COPY --from=rust /usr/local/cargo /usr/local/cargo
@@ -43,7 +43,9 @@ RUN apt-get update && apt-get install -y \
     git \
     libclang-dev \
     python3-pip \
-    tmux
+    tmux \
+    clang-format \
+    clang-tidy
 
 RUN pip3 config set global.index-url "${PYPI_INDEX_URL}"
 

@@ -5,7 +5,7 @@
 /ros1/*/devel
 /ros1/*/install
 /ros1/*/log
-/target
+target
 .catkin_workspace
 .vscode/*
 !.vscode/extensions.json

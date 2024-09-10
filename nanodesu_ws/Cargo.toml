@@ -1,10 +1,10 @@
 [workspace]
 resolver = "2"
-members = ["nanodesu_ws/src/nanodesu_test_rust"]
+members = ["src/nanodesu_test_rust"]
 
 [workspace.dependencies]
 tokio = { version = "1", features = ["full"] }
-serde = { version = "1", features = ["derive"]}
+serde = { version = "1", features = ["derive"] }
 anyhow = "1"
 thiserror = "1"
 futures = "0.3.30"

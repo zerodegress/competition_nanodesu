@@ -1,0 +1,4 @@
+services:
+  ros:
+    build: .
+    network_mode: host

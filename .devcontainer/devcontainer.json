@@ -1,7 +1,8 @@
 {
     "name": "nanodesu-dev",
     "build": {
-        "dockerfile": "Dockerfile",
+        "context": "..",
+        "dockerfile": "../Dockerfile.dev",
         "args": {
             "USER": "${localEnv:USER}"
         }
@@ -21,7 +22,9 @@
                 "redhat.vscode-xml",
                 "redhat.vscode-yaml",
                 "tamasfe.even-better-toml",
-                "ms-azuretools.vscode-docker"
+                "ms-azuretools.vscode-docker",
+                "charliermarsh.ruff",
+                "EditorConfig.EditorConfig"
             ]
         }
     }
