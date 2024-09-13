@@ -3,14 +3,9 @@
     "build": {
         "context": "..",
         "dockerfile": "../Dockerfile.dev",
-        "args": {
-            "USER": "${localEnv:USER}"
-        }
     },
     "runArgs": [
-        "--user",
-        "${localEnv:USER}",
-        "--net=host"
+        "--network=host"
     ],
     "customizations": {
         "vscode": {

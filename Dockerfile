@@ -1,11 +1,11 @@
 ARG DOCKER_REGISTRY=dockerpull.com
 ARG DEBIAN_FRONTEND=noninteractive
-ARG GITHUB_IMAGE=github.hscsec.cn
-ARG USER=nanodesu
+ARG GITHUB_MIRROR=github.hscsec.cn
+ARG GITHUB_USER_CONTENT_MIRROR=raw.staticdn.net
 
 FROM ${DOCKER_REGISTRY}/rust:1.81-bullseye AS rust
 
-FROM ${DOCKER_REGISTRY}/osrf/ros:iron-desktop-full
+FROM ${DOCKER_REGISTRY}/ros:iron
 
 ARG DEBIAN_FRONTEND
 
@@ -21,14 +21,15 @@ ENV UV_INDEX_URL=${PYPI_INDEX_URL}
 
 COPY dockerfiles/cargo_config.toml "$CARGO_HOME/config.toml"
 
-COPY dockerfiles/ubuntu-sources.list /etc/apt/sources.list
+# COPY dockerfiles/ubuntu-sources.list /etc/apt/sources.list
 
 COPY --from=rust /usr/local/rustup /usr/local/rustup
 COPY --from=rust /usr/local/cargo /usr/local/cargo
 
+ARG GITHUB_USER_CONTENT_MIRROR
 RUN set -eux; \
     apt-get update && apt-get install -y curl gnupg2; \
-    curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key  -o /usr/share/keyrings/ros-archive-keyring.gpg; \
+    curl -sSL "https://$GITHUB_USER_CONTENT_MIRROR/ros/rosdistro/master/ros.key"  -o /usr/share/keyrings/ros-archive-keyring.gpg; \
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu jammy main" | tee /etc/apt/sources.list.d/ros2-latest.list > /dev/null; \
     apt-get update && apt-get install -y python3-colcon-common-extensions;
 
@@ -51,9 +52,9 @@ RUN pip3 config set global.index-url "${PYPI_INDEX_URL}"
 
 RUN cargo install cargo-ament-build;
 
-ARG GITHUB_IMAGE
-RUN pip3 install "git+https://$GITHUB_IMAGE/colcon/colcon-ros-cargo.git"; \
-    pip3 install "git+https://$GITHUB_IMAGE/colcon/colcon-cargo.git";
+ARG GITHUB_MIRROR
+RUN pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-ros-cargo.git"; \
+    pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-cargo.git";
 
 COPY nanodesu_ws/src /nanodesu_ws/src
 COPY nanodesu_ws/Cargo.toml /nanodesu_ws/Cargo.toml
