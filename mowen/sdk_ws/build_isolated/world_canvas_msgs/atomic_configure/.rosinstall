@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /home/mowen/sdk_ws/devel_isolated/world_canvas_msgs/setup.sh

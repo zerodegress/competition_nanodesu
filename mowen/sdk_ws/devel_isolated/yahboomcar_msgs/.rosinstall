@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /home/mowen/sdk_ws/devel_isolated/yahboomcar_msgs/setup.sh

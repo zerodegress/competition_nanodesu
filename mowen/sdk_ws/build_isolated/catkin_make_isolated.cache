@@ -1,0 +1,2 @@
+world_canvas_msgs:yahboomcar_msgs
+-G Unix Makefiles -DCATKIN_DEVEL_PREFIX=/home/mowen/sdk_ws/devel_isolated -DCMAKE_INSTALL_PREFIX=/home/mowen/sdk_ws/install_isolated
