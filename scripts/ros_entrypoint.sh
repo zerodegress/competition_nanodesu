@@ -3,5 +3,5 @@ set -e
 
 # setup ros2 environment
 source "/opt/ros/$ROS_DISTRO/setup.bash" --
-source "/nanodesu/install/setup.bash"
+source "/nanodesu_ws/install/setup.bash"
 exec "$@"
