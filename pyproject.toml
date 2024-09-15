@@ -1,6 +1,17 @@
+[project]
+name = "nanodesu"
+version = "0.1.0"
+description = ""
+readme = "README.md"
+dependencies = []
+requires-python = ">=3.10"
+
 [tool.ruff]
 line-length = 100
 
 [tool.ruff.format]
 quote-style = "single"
 docstring-code-format = true
+
+[tool.uv.workspace]
+members = ["nanodesu_ws/src/nanodesu_test_py", "nanodesu_ws/src/nanodesu_utils"]
