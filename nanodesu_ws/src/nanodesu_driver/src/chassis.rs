@@ -12,18 +12,20 @@ async fn main() -> anyhow::Result<()> {
     let mut serial = ChassisSerial::new().await?;
 
     let ctx = r2r::Context::create()?;
-    let mut node = r2r::Node::create(ctx, "chassis", "nanodesu_driver")?;
-    let spin_dur = std::time::Duration::from_millis(100);
+    let mut node = r2r::Node::create(ctx, "chassis", "/nanodesu_driver")?;
+
+    let logger = node.logger().to_owned();
+
     let mut cmd_vel =
         node.subscribe::<r2r::geometry_msgs::msg::Twist>("/cmd_vel", QosProfile::default())?;
 
-    let nodespin = tokio::task::spawn_blocking(move || async move {
-        loop {
-            node.spin_once(spin_dur);
-        }
+    let nodespin = tokio::task::spawn_blocking(move || loop {
+        node.spin_once(std::time::Duration::from_millis(100));
     });
 
     while let Some(msg) = cmd_vel.next().await {
+        r2r::log_info!(&logger, "recv");
+
         let x: f64 = msg.linear.x;
         let y: f64 = msg.linear.y;
         let a: f64 = msg.angular.z;
@@ -31,7 +33,9 @@ async fn main() -> anyhow::Result<()> {
         serial.set_vel(Vector3::new(x, y, a)).await?;
     }
 
-    let _ = nodespin.await;
+    r2r::log_info!(&logger, "no more cmd");
+
+    nodespin.await?;
     Ok(())
 }
 
@@ -107,6 +111,6 @@ impl ChassisSerial {
 
         self.serial.write_all(b"\x00").await?;
         tokio::time::sleep(Duration::from_secs_f32(0.0004)).await;
-        todo!()
+        Ok(())
     }
 }

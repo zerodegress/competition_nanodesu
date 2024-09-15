@@ -8,7 +8,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let logger = node.logger().to_owned();
 
     let sub = node.subscribe::<r2r::std_msgs::msg::String>("/topic", QosProfile::default())?;
-    
+
     let handle = tokio::task::spawn_blocking(move || loop {
         node.spin_once(std::time::Duration::from_millis(100));
     });
