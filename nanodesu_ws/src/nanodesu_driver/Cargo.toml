@@ -1,0 +1,16 @@
+[package]
+name = "nanodesu_driver"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "chassis"
+path = "src/chassis.rs"
+
+[dependencies]
+r2r.workspace = true
+futures.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+tokio-serial.workspace = true
+nalgebra.workspace = true
