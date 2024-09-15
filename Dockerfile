@@ -56,9 +56,9 @@ ARG GITHUB_MIRROR
 RUN pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-ros-cargo.git"; \
     pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-cargo.git";
 
-COPY nanodesu_ws/src /nanodesu_ws/src
-COPY Cargo.lock /nanodesu_ws/Cargo.lock
-COPY Cargo.toml /nanodesu_ws/Cargo.toml
+COPY nanodesu_ws/src /nanodesu/nanodesu_ws/src
+COPY Cargo.lock /nanodesu/Cargo.lock
+COPY Cargo.toml /nanodesu/Cargo.toml
 COPY ./scripts /scripts
 
 RUN set -eux; \
