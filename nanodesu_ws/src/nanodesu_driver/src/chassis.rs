@@ -1,17 +1,11 @@
-use std::{
-    sync::{Arc, Mutex},
-    time::Duration,
-};
+use std::time::Duration;
 
-use futures::{StreamExt, TryStreamExt};
+use futures::StreamExt;
 use nalgebra::Vector3;
 use tokio::io::AsyncWriteExt;
-use tokio_serial::{SerialPort, SerialPortBuilderExt, SerialStream};
+use tokio_serial::{SerialPortBuilderExt, SerialStream};
 
-use r2r::{
-    geometry_msgs::msg::{Quaternion, TransformStamped, Twist},
-    QosProfile,
-};
+use r2r::QosProfile;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
