@@ -62,7 +62,7 @@ COPY Cargo.toml /nanodesu/Cargo.toml
 COPY ./scripts /scripts
 
 RUN set -eux; \
-    cd /nanodesu_ws; \
+    cd /nanodesu/nanodesu_ws; \
     /ros_entrypoint.sh colcon build;
 
 ENTRYPOINT [ "/scripts/ros_entrypoint.sh" ]
