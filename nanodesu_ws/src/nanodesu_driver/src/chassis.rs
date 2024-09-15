@@ -94,19 +94,31 @@ impl ChassisSerial {
         self.serial.write_all(b"\x02").await?;
         tokio::time::sleep(Duration::from_secs_f32(0.0004)).await;
 
-        self.serial.write_all(x_lsb.as_bytes()).await?;
+        self.serial
+            .write_all(&[u8::from_str_radix(&x_lsb, 16)?])
+            .await?;
         tokio::time::sleep(Duration::from_secs_f32(0.0004)).await;
-        self.serial.write_all(x_msb.as_bytes()).await?;
+        self.serial
+            .write_all(&[u8::from_str_radix(&x_msb, 16)?])
+            .await?;
         tokio::time::sleep(Duration::from_secs_f32(0.0004)).await;
 
-        self.serial.write_all(y_lsb.as_bytes()).await?;
+        self.serial
+            .write_all(&[u8::from_str_radix(&y_lsb, 16)?])
+            .await?;
         tokio::time::sleep(Duration::from_secs_f32(0.0004)).await;
-        self.serial.write_all(y_msb.as_bytes()).await?;
+        self.serial
+            .write_all(&[u8::from_str_radix(&y_msb, 16)?])
+            .await?;
         tokio::time::sleep(Duration::from_secs_f32(0.0004)).await;
 
-        self.serial.write_all(a_lsb.as_bytes()).await?;
+        self.serial
+            .write_all(&[u8::from_str_radix(&a_lsb, 16)?])
+            .await?;
         tokio::time::sleep(Duration::from_secs_f32(0.0004)).await;
-        self.serial.write_all(a_msb.as_bytes()).await?;
+        self.serial
+            .write_all(&[u8::from_str_radix(&a_msb, 16)?])
+            .await?;
         tokio::time::sleep(Duration::from_secs_f32(0.0004)).await;
 
         self.serial.write_all(b"\x00").await?;
