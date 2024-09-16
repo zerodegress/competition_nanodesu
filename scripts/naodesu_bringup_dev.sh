@@ -9,4 +9,4 @@ podman run -it --rm \
     --device=/dev/ttyACM0:/dev/ttyACM0 \
     -v="$(pwd):/nanodesu" \
     nanodesu-dev:latest \
-    bash -c "cd /nanodesu/nanodesu_ws && colcon build; source /nanodesu/nanodesu_ws/install/setup.bash; ros2 launch nanodesu_utils bringup.yaml"
+    bash -c "cd /nanodesu/nanodesu_ws && colcon build; source /nanodesu/nanodesu_ws/install/setup.bash; ros2 launch nanodesu_utils bringup.py"

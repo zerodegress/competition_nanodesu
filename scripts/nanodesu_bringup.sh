@@ -8,4 +8,4 @@ podman run -it --rm \
     --device=/dev/ttyUSB1:/dev/ttyUSB1 \
     --device=/dev/ttyACM0:/dev/ttyACM0 \
     nanodesu:latest \
-    ros2 launch nanodesu_utils bringup.yaml
+    ros2 launch nanodesu_utils bringup.py
