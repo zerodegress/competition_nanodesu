@@ -2,10 +2,12 @@
     "name": "nanodesu-dev",
     "build": {
         "context": "..",
-        "dockerfile": "../Dockerfile.dev",
+        "dockerfile": "../Dockerfile.dev"
     },
     "runArgs": [
-        "--network=host"
+        "--network=host",
+        "--env=DISPLAY=${localEnv:DISPLAY}",
+        "--env=WAYLAND_DISPLAY=${localEnv:WAYLAND_DISPLAY}"
     ],
     "customizations": {
         "vscode": {
@@ -19,7 +21,8 @@
                 "tamasfe.even-better-toml",
                 "ms-azuretools.vscode-docker",
                 "charliermarsh.ruff",
-                "EditorConfig.EditorConfig"
+                "EditorConfig.EditorConfig",
+                "smilerobotics.urdf"
             ]
         }
     }
