@@ -1,5 +1,8 @@
 #!/usr/bin/python3
 import rclpy
+import sys
+import tty
+import termios
 from rclpy.node import Node
 from rclpy.publisher import Publisher
 from typing import Tuple
@@ -14,13 +17,27 @@ class Teleop(Node):
             msg_type=Twist, topic='/cmd_vel', qos_profile=10
         )
         while True:
-            cmd = input()
-            if cmd == 'stop':
+            old_settings = termios.tcgetattr(sys.stdin)
+            tty.setraw(sys.stdin.fileno())
+            cmd = sys.stdin.read(1)
+            termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old_settings)
+            if cmd == 'n':
                 self.set_vel((0.0, 0.0, 0.0))
             elif cmd == 'w':
-                self.set_vel((0.1, 0.0, 0.0))
+                self.set_vel((0.5, 0.0, 0.0))
             elif cmd == 's':
-                self.set_vel((-0.1, 0.0, 0.0))
+                self.set_vel((-0.5, 0.0, 0.0))
+            elif cmd == 'a':
+                self.set_vel((0.0, 0.5, 0.0))
+            elif cmd == 'd':
+                self.set_vel((0.0, -0.5, 0.0))
+            elif cmd == 'q':
+                self.set_vel((0.0, 0.0, 1.0))
+            elif cmd == 'e':
+                self.set_vel((0.0, 0.0, -1.0))
+            else:
+                self.set_vel((0.0, 0.0, 0.0))
+                exit(0)
 
     def set_vel(self, vel: Tuple[float, float, float]):
         twist = Twist()
