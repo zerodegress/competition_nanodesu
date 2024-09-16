@@ -14,8 +14,8 @@ options = {
     use_odometry = false,
     use_nav_sat = false,
     use_landmarks = false,
-    num_laser_scans = 0,
-    num_multi_echo_laser_scans = 1,
+    num_laser_scans = 1,
+    num_multi_echo_laser_scans = 0,
     num_subdivisions_per_laser_scan = 10,
     num_point_clouds = 0,
     lookup_transform_timeout_sec = 0.2,
@@ -25,7 +25,7 @@ options = {
     rangefinder_sampling_ratio = 1.,
     odometry_sampling_ratio = 1.,
     fixed_frame_pose_sampling_ratio = 1.,
-    imu_sampling_ratio = 1.,
+    imu_sampling_ratio = 0.,
     landmarks_sampling_ratio = 1.,
 }
 
