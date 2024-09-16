@@ -1,25 +1,53 @@
 #!/usr/bin/python3
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_share_path
 from launch import LaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, LifecycleNode
-import os
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 
 
 def generate_launch_description():
-    driver_chassis_node = Node(package='nanodesu_driver', executable='chassis', output='screen')
-
-    lslidar_driver_params = os.path.join(
-        get_package_share_directory('nanodesu_utils'), 'params', 'lslidar.yaml'
+    return LaunchDescription(
+        [
+            DeclareLaunchArgument(
+                name='model',
+                default_value=str(
+                    get_package_share_path('nanodesu_utils') / 'urdf' / 'nanodesu.urdf'
+                ),
+                description='Absolute path to robot urdf file',
+            ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    str(
+                        get_package_share_path('nanodesu_robot_description')
+                        / 'launch'
+                        / 'static_transform.py'
+                    )
+                )
+            ),
+            Node(package='nanodesu_driver', executable='chassis', output='screen'),
+            LifecycleNode(
+                package='lslidar_driver',
+                executable='lslidar_driver_node',
+                name='lslidar_driver_node',
+                output='screen',
+                emulate_tty=True,
+                namespace='',
+                parameters=[
+                    str(get_package_share_path('nanodesu_utils') / 'params' / 'lslidar.yaml')
+                ],
+            ),
+            Node(
+                package='cartographer_ros',
+                executable='cartographer_node',
+                arguments=[],
+                remappings=[('scan', 'laser_scan')],
+                output='screen',
+            ),
+            Node(
+                package='cartographer_ros',
+                executable='cartographer_occupancy_grid_node',
+                parameters=[{'use_sim_time': False}, {'resolution': 0.05}],
+            ),
+        ]
     )
-
-    lslidar_driver_node = LifecycleNode(
-        package='lslidar_driver',
-        executable='lslidar_driver_node',
-        name='lslidar_driver_node',
-        output='screen',
-        emulate_tty=True,
-        namespace='',
-        parameters=[lslidar_driver_params],
-    )
-
-    return LaunchDescription([driver_chassis_node, lslidar_driver_node])

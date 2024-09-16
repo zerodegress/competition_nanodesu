@@ -12,9 +12,9 @@ from geometry_msgs.msg import Twist
 
 class Teleop(Node):
     def __init__(self):
-        super().__init__('teleop', namespace='/nanodesu_utils')
+        super().__init__('teleop', namespace='nanodesu_utils')
         self.__cmd_vel_pub: Publisher = self.create_publisher(
-            msg_type=Twist, topic='/cmd_vel', qos_profile=10
+            msg_type=Twist, topic='cmd_vel', qos_profile=10
         )
         while True:
             old_settings = termios.tcgetattr(sys.stdin)
