@@ -21,6 +21,18 @@ def generate_launch_description():
                 )
             ),
             Node(
+                package='tf2_ros',
+                executable='static_transform_publisher',
+                name='map_to_baselink',
+                namespace='nanodesu_transform',
+                arguments=[
+                    '--frame-id',
+                    'base_link',
+                    '--child-frame-id',
+                    'map',
+                ],
+            ),
+            Node(
                 package='robot_state_publisher',
                 executable='robot_state_publisher',
                 name='robot_state_publisher',
