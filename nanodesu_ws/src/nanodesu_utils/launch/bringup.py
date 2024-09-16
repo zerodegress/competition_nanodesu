@@ -25,6 +25,15 @@ def generate_launch_description():
                     )
                 )
             ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    str(
+                        get_package_share_path('nanodesu_robot_description')
+                        / 'launch'
+                        / 'robot_model.py'
+                    )
+                )
+            ),
             Node(package='nanodesu_driver', executable='chassis', output='screen'),
             LifecycleNode(
                 package='lslidar_driver',
