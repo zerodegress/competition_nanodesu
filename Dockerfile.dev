@@ -22,7 +22,7 @@ ENV UV_INDEX_URL=${PYPI_INDEX_URL}
 
 COPY dockerfiles/cargo_config.toml "$CARGO_HOME/config.toml"
 
-# COPY dockerfiles/ubuntu-sources.list /etc/apt/sources.list
+COPY dockerfiles/ubuntu-sources.list /etc/apt/sources.list
 
 COPY --from=rust /usr/local/rustup /usr/local/rustup
 COPY --from=rust /usr/local/cargo /usr/local/cargo
