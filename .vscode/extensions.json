@@ -9,6 +9,7 @@
         "tamasfe.even-better-toml",
         "ms-azuretools.vscode-docker",
         "charliermarsh.ruff",
-        "editorconfig.editorconfig"
+        "editorconfig.editorconfig",
+        "smilerobotics.urdf"
     ]
 }
