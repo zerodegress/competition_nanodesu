@@ -1,3 +1,0 @@
-<launch>
-    <node pkg="nanodesu_driver" exec="chassis" />
-</launch>
