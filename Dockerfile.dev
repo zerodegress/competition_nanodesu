@@ -71,7 +71,12 @@ RUN pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-ros-cargo.git"; \
 
 # USER ${USER}
 
-RUN apt-get update && apt-get install -y libpcap-dev;
+RUN apt-get update && apt-get install -y libpcap-dev \
+    ros-iron-diagnostic-updater \
+    ros-iron-navigation2 \
+    ros-iron-nav2-bringup \
+    ros-iron-cartographer-ros \
+    ros-iron-cartographer-rviz;
 
 RUN echo "source /opt/ros/iron/setup.bash;" >> ~/.bashrc
 

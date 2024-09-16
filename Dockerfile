@@ -32,10 +32,7 @@ RUN set -eux; \
     curl -sSL "https://$GITHUB_USER_CONTENT_MIRROR/ros/rosdistro/master/ros.key"  -o /usr/share/keyrings/ros-archive-keyring.gpg; \
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu jammy main" | tee /etc/apt/sources.list.d/ros2-latest.list > /dev/null; \
     apt-get update && apt-get install -y \
-    python3-colcon-common-extensions \
-    ros-iron-diagnostic-updater \
-    ros-iron-navigation2 \
-    ros-iron-nav2-bringup;
+    python3-colcon-common-extensions;
 
 RUN set -eux; \
     rustup component add clippy;
@@ -58,12 +55,22 @@ ARG GITHUB_MIRROR
 RUN pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-ros-cargo.git"; \
     pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-cargo.git";
 
-RUN apt-get update && apt-get install -y libpcap-dev;
+RUN apt-get update && apt-get install -y libpcap-dev \
+    ros-iron-diagnostic-updater \
+    ros-iron-navigation2 \
+    ros-iron-nav2-bringup;
 
 COPY nanodesu_ws/src /nanodesu/nanodesu_ws/src
 COPY Cargo.lock /nanodesu/Cargo.lock
 COPY Cargo.toml /nanodesu/Cargo.toml
 COPY ./scripts/ros_entrypoint.sh /scripts/ros_entrypoint.sh
+
+RUN apt-get update && apt-get install -y libpcap-dev \
+    ros-iron-diagnostic-updater \
+    ros-iron-navigation2 \
+    ros-iron-nav2-bringup \
+    ros-iron-cartographer-ros \
+    ros-iron-cartographer-rviz;
 
 RUN set -eux; \
     cd /nanodesu/nanodesu_ws; \
