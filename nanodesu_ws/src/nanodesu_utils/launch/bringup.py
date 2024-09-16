@@ -6,10 +6,7 @@ import os
 
 
 def generate_launch_description():
-    driver_chassis_node = Node(
-        package='nanodesu_driver',
-        executable='chassis',
-    )
+    driver_chassis_node = Node(package='nanodesu_driver', executable='chassis', output='screen')
 
     lslidar_driver_params = os.path.join(
         get_package_share_directory('nanodesu_utils'), 'params', 'lslidar.yaml'
