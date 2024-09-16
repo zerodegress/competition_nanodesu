@@ -40,7 +40,12 @@ def generate_launch_description():
             Node(
                 package='cartographer_ros',
                 executable='cartographer_node',
-                arguments=[],
+                arguments=[
+                    '-configuration_directory',
+                    str(get_package_share_path('nanodesu_utils') / 'cartorgrapher'),
+                    '-configuration_basename',
+                    'nanodesu.lua',
+                ],
                 remappings=[('scan', 'laser_scan')],
                 output='screen',
             ),

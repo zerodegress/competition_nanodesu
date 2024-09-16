@@ -12,6 +12,7 @@ setup(
         ('share/' + package_name + '/launch', ['launch/bringup.py', 'launch/simulation.py']),
         ('share/' + package_name + '/params', ['params/lslidar.yaml']),
         ('share/' + package_name + '/rviz', ['rviz/simulation.rviz']),
+        ('share/' + package_name + '/cartorgrapher', ['cartorgrapher/nanodesu.lua']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
