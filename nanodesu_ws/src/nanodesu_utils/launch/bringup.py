@@ -34,6 +34,30 @@ def generate_launch_description():
                     )
                 )
             ),
+            Node(
+                package='tf2_ros',
+                executable='static_transform_publisher',
+                name='base_link_to_laser_link',
+                namespace='nanodesu_transform',
+                arguments=[
+                    '--frame-id',
+                    'odom',
+                    '--child-frame-id',
+                    'base_footprint',
+                ],
+            ),
+            Node(
+                package='tf2_ros',
+                executable='static_transform_publisher',
+                name='base_link_to_laser_link',
+                namespace='nanodesu_transform',
+                arguments=[
+                    '--frame-id',
+                    'base_link',
+                    '--child-frame-id',
+                    'base_footprint',
+                ],
+            ),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     str(
