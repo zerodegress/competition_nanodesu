@@ -34,6 +34,18 @@ def generate_launch_description():
                     )
                 )
             ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    str(
+                        get_package_share_path('slam_toolbox') / 'launch' / 'online_async_launch.py'
+                    )
+                ),
+                launch_arguments={
+                    'slam_params_file': str(
+                        get_package_share_path('nanodesu_utils') / 'params' / 'slam_toolbox.yaml'
+                    )
+                }.items(),
+            ),
             Node(package='nanodesu_driver', executable='chassis', output='screen'),
             LifecycleNode(
                 package='lslidar_driver',
@@ -46,22 +58,22 @@ def generate_launch_description():
                     str(get_package_share_path('nanodesu_utils') / 'params' / 'lslidar.yaml')
                 ],
             ),
-            Node(
-                package='cartographer_ros',
-                executable='cartographer_node',
-                arguments=[
-                    '-configuration_directory',
-                    str(get_package_share_path('nanodesu_utils') / 'cartorgrapher'),
-                    '-configuration_basename',
-                    'nanodesu.lua',
-                ],
-                remappings=[('scan', 'laser_scan')],
-                output='screen',
-            ),
-            Node(
-                package='cartographer_ros',
-                executable='cartographer_occupancy_grid_node',
-                parameters=[{'use_sim_time': False}, {'resolution': 0.05}],
-            ),
+            # Node(
+            #     package='cartographer_ros',
+            #     executable='cartographer_node',
+            #     arguments=[
+            #         '-configuration_directory',
+            #         str(get_package_share_path('nanodesu_utils') / 'cartorgrapher'),
+            #         '-configuration_basename',
+            #         'nanodesu.lua',
+            #     ],
+            #     remappings=[('scan', 'laser_scan')],
+            #     output='screen',
+            # ),
+            # Node(
+            #     package='cartographer_ros',
+            #     executable='cartographer_occupancy_grid_node',
+            #     parameters=[{'use_sim_time': False}, {'resolution': 0.05}],
+            # ),
         ]
     )
