@@ -22,6 +22,9 @@ setup(
     license='GPL-3.0-or-later',
     tests_require=['pytest'],
     entry_points={
-        'console_scripts': ['teleop = nanodesu_utils.teleop:main'],
+        'console_scripts': [
+            'teleop = nanodesu_utils.teleop:main',
+            'fuck_slam_toolbox = nanodesu_utils.fuck_slam_toolbox:main',
+        ],
     },
 )

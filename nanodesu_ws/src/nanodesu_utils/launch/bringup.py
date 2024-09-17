@@ -37,7 +37,7 @@ def generate_launch_description():
             Node(
                 package='tf2_ros',
                 executable='static_transform_publisher',
-                name='base_link_to_laser_link',
+                name='odom_to_base_footprint',
                 namespace='nanodesu_transform',
                 arguments=[
                     '--frame-id',
@@ -49,7 +49,7 @@ def generate_launch_description():
             Node(
                 package='tf2_ros',
                 executable='static_transform_publisher',
-                name='base_link_to_laser_link',
+                name='base_link_to_base_footprint',
                 namespace='nanodesu_transform',
                 arguments=[
                     '--frame-id',
@@ -67,10 +67,17 @@ def generate_launch_description():
                 launch_arguments={
                     'slam_params_file': str(
                         get_package_share_path('nanodesu_utils') / 'params' / 'slam_toolbox.yaml'
-                    )
+                    ),
+                    'use_sim_time': 'false',
                 }.items(),
             ),
             Node(package='nanodesu_driver', executable='chassis', output='screen'),
+            Node(
+                package='nanodesu_utils',
+                executable='fuck_slam_toolbox',
+                output='screen',
+                namespace='nanodesu_utils',
+            ),
             LifecycleNode(
                 package='lslidar_driver',
                 executable='lslidar_driver_node',
