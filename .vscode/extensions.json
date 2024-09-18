@@ -10,6 +10,7 @@
         "ms-azuretools.vscode-docker",
         "charliermarsh.ruff",
         "editorconfig.editorconfig",
-        "smilerobotics.urdf"
+        "smilerobotics.urdf",
+        "sumneko.lua"
     ]
 }
