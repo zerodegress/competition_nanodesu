@@ -7,6 +7,10 @@ edition = "2021"
 name = "chassis"
 path = "src/chassis.rs"
 
+[[bin]]
+name = "imu"
+path = "src/imu.rs"
+
 [dependencies]
 r2r.workspace = true
 futures.workspace = true

@@ -5,7 +5,7 @@ podman run -it --rm \
     --pod=pod \
     --network=host \
     --device=/dev/ttyUSB0:/dev/ttyUSB0 \
-    --device=/dev/ttyUSB1:/dev/ttyUSB1 \
+    --device=/dev/imu:/dev/imu \
     --device=/dev/ttyACM0:/dev/ttyACM0 \
     nanodesu:latest \
     ros2 launch nanodesu_utils bringup.py

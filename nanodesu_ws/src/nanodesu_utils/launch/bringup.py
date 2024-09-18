@@ -58,20 +58,8 @@ def generate_launch_description():
                     'base_footprint',
                 ],
             ),
-            IncludeLaunchDescription(
-                PythonLaunchDescriptionSource(
-                    str(
-                        get_package_share_path('slam_toolbox') / 'launch' / 'online_async_launch.py'
-                    )
-                ),
-                launch_arguments={
-                    'slam_params_file': str(
-                        get_package_share_path('nanodesu_utils') / 'params' / 'slam_toolbox.yaml'
-                    ),
-                    'use_sim_time': 'false',
-                }.items(),
-            ),
             Node(package='nanodesu_driver', executable='chassis', output='screen'),
+            Node(package='nanodesu_driver', executable='imu', output='screen'),
             Node(
                 package='nanodesu_utils',
                 executable='fuck_slam_toolbox',
@@ -88,6 +76,19 @@ def generate_launch_description():
                 parameters=[
                     str(get_package_share_path('nanodesu_utils') / 'params' / 'lslidar.yaml')
                 ],
+            ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    str(
+                        get_package_share_path('slam_toolbox') / 'launch' / 'online_async_launch.py'
+                    )
+                ),
+                launch_arguments={
+                    'slam_params_file': str(
+                        get_package_share_path('nanodesu_utils') / 'params' / 'slam_toolbox.yaml'
+                    ),
+                    'use_sim_time': 'false',
+                }.items(),
             ),
             # Node(
             #     package='cartographer_ros',
