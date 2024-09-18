@@ -9,12 +9,15 @@ setup(
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
-        ('share/' + package_name + '/launch', ['launch/bringup.py', 'launch/simulation.py']),
+        (
+            'share/' + package_name + '/launch',
+            ['launch/bringup.py', 'launch/simulation.py', 'launch/inspect.py'],
+        ),
         (
             'share/' + package_name + '/params',
             ['params/lslidar.yaml', 'params/slam_toolbox.yaml', 'params/odom_ekf.yaml'],
         ),
-        ('share/' + package_name + '/rviz', ['rviz/simulation.rviz']),
+        ('share/' + package_name + '/rviz', ['rviz/simulation.rviz', 'rviz/inspect.rviz']),
         ('share/' + package_name + '/cartorgrapher', ['cartorgrapher/nanodesu.lua']),
     ],
     install_requires=['setuptools'],
@@ -28,6 +31,7 @@ setup(
         'console_scripts': [
             'teleop = nanodesu_utils.teleop:main',
             'fuck_slam_toolbox = nanodesu_utils.fuck_slam_toolbox:main',
+            'correct_imu = nanodesu_utils.correct_imu:main',
         ],
     },
 )
