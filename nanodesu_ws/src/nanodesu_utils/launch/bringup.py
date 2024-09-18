@@ -72,7 +72,7 @@ def generate_launch_description():
                     {'odom_frame_id', 'odom'},
                     {'init_pose_from_topic': ''},
                     {'freq': 10.0},
-                    {'verbose': True},
+                    {'verbose': False},
                     {
                         'laser_scan_topic': '/laser_scan',
                     },
