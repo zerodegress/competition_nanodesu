@@ -61,6 +61,17 @@ def generate_launch_description():
             Node(package='nanodesu_driver', executable='chassis', output='screen'),
             Node(package='nanodesu_driver', executable='imu', output='screen'),
             Node(
+                package='robot_localization',
+                executable='ekf_node',
+                name='ekf_filter_node',
+                output='screen',
+                parameters=[
+                    str(get_package_share_path('nanodesu_utils') / 'params' / 'odom_ekf.yaml'),
+                    {'use_sim_time': False},
+                ],
+                remappings=[('/odometry/filtered', '/odom')],
+            ),
+            Node(
                 package='nanodesu_utils',
                 executable='fuck_slam_toolbox',
                 output='screen',
