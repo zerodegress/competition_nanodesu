@@ -66,7 +66,7 @@ def generate_launch_description():
                 name='rf2o_laser_odometry_node',
                 output='screen',
                 parameters=[
-                    {'odom_topic': '/odom_raw'},
+                    {'odom_topic': '/odom'},
                     {'publish_tf': False},
                     {'base_frame_id': 'base_link'},
                     {'odom_frame_id', 'odom'},
