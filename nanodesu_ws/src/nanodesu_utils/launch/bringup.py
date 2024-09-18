@@ -34,18 +34,18 @@ def generate_launch_description():
                     )
                 )
             ),
-            Node(
-                package='tf2_ros',
-                executable='static_transform_publisher',
-                name='odom_to_base_footprint',
-                namespace='nanodesu_transform',
-                arguments=[
-                    '--frame-id',
-                    'odom',
-                    '--child-frame-id',
-                    'base_footprint',
-                ],
-            ),
+            # Node(
+            #     package='tf2_ros',
+            #     executable='static_transform_publisher',
+            #     name='odom_to_base_footprint',
+            #     namespace='nanodesu_transform',
+            #     arguments=[
+            #         '--frame-id',
+            #         'odom',
+            #         '--child-frame-id',
+            #         'base_footprint',
+            #     ],
+            # ),
             Node(
                 package='tf2_ros',
                 executable='static_transform_publisher',
@@ -60,6 +60,25 @@ def generate_launch_description():
             ),
             Node(package='nanodesu_driver', executable='chassis', output='screen'),
             Node(package='nanodesu_driver', executable='imu', output='screen'),
+            Node(
+                package='rf2o_laser_odometry',
+                executable='rf2o_laser_odometry_node',
+                name='rf2o_laser_odometry_node',
+                output='screen',
+                parameters=[
+                    {'odom_topic': '/odom_raw'},
+                    {'publish_tf': False},
+                    {'base_frame_id': 'base_link'},
+                    {'odom_frame_id', 'odom'},
+                    {'init_pose_from_topic': ''},
+                    {'freq': 10.0},
+                    {'verbose': True},
+                    {
+                        'laser_scan_topic': '/laser_scan',
+                    },
+                ],
+                remappings=[('/odometry/filtered', '/odom')],
+            ),
             Node(
                 package='robot_localization',
                 executable='ekf_node',
