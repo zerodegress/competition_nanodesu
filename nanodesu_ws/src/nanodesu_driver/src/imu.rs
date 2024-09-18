@@ -28,9 +28,9 @@ impl ImuSerial {
 
         let mut res = Self { serial };
 
-        if res.read_packet().await.is_err() {
-            return Err(anyhow!("Cannot connect to '/dev/imu'"));
-        }
+        // if res.read_packet().await.is_err() {
+        //     return Err(anyhow!("Cannot connect to '/dev/imu'"));
+        // }
         Ok(res)
     }
 
