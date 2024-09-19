@@ -26,7 +26,7 @@ impl ImuSerial {
     async fn new() -> anyhow::Result<Self> {
         let serial = tokio_serial::new("/dev/imu", 9600).open_native_async()?;
 
-        let mut res = Self { serial };
+        let res = Self { serial };
 
         // if res.read_packet().await.is_err() {
         //     return Err(anyhow!("Cannot connect to '/dev/imu'"));
@@ -154,7 +154,7 @@ async fn main() -> anyhow::Result<()> {
         node.create_publisher::<r2r::sensor_msgs::msg::Imu>("/imu", QosProfile::default())?;
 
     let nodespin = tokio::task::spawn_blocking(move || loop {
-        node.spin_once(std::time::Duration::from_millis(100));
+        node.spin_once(std::time::Duration::from_millis(10));
     });
 
     let read_task = {
