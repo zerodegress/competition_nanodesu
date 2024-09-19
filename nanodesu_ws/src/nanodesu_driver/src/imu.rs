@@ -1,4 +1,5 @@
 use std::{
+    f64::consts::PI,
     sync::Arc,
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -108,16 +109,22 @@ impl ImuSerial {
                     (((raw_packet[3] as u16) << 8) | (raw_packet[2] as u16)).to_ne_bytes(),
                 ) as f64
                     / 32768.)
+                    * PI
+                    / 180.
                     * 2000.;
                 let ay = (i16::from_ne_bytes(
                     (((raw_packet[5] as u16) << 8) | (raw_packet[4] as u16)).to_ne_bytes(),
                 ) as f64
                     / 32768.)
+                    * PI
+                    / 180.
                     * 2000.;
                 let az = (i16::from_ne_bytes(
                     (((raw_packet[7] as u16) << 8) | (raw_packet[6] as u16)).to_ne_bytes(),
                 ) as f64
                     / 32768.)
+                    * PI
+                    / 180.
                     * 2000.;
                 Ok(DataPacket::AngularVelocity(Vector3::new(ax, ay, az)))
             }
@@ -126,17 +133,23 @@ impl ImuSerial {
                     (((raw_packet[3] as u16) << 8) | (raw_packet[2] as u16)).to_ne_bytes(),
                 ) as f64
                     / 32768.)
-                    * 180.;
+                    * 180.
+                    * PI
+                    / 180.;
                 let ay = (i16::from_ne_bytes(
                     (((raw_packet[5] as u16) << 8) | (raw_packet[4] as u16)).to_ne_bytes(),
                 ) as f64
                     / 32768.)
-                    * 180.;
+                    * 180.
+                    * PI
+                    / 180.;
                 let az = (i16::from_ne_bytes(
                     (((raw_packet[7] as u16) << 8) | (raw_packet[6] as u16)).to_ne_bytes(),
                 ) as f64
                     / 32768.)
-                    * 180.;
+                    * 180.
+                    * PI
+                    / 180.;
                 Ok(DataPacket::Angle(Vector3::new(ax, ay, az)))
             }
             _ => {
