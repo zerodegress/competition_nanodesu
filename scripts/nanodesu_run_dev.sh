@@ -8,5 +8,6 @@ podman run -it --rm \
     --device=/dev/imu:/dev/imu \
     --device=/dev/ttyACM0:/dev/ttyACM0 \
     --volume="$(pwd):/nanodesu" \
+    --env=DISPLAY=$DISPLAY \
     nanodesu-dev:latest \
     "$@"
