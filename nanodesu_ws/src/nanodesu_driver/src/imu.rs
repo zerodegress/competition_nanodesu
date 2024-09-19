@@ -64,11 +64,11 @@ impl ImuSerial {
                 return Err(anyhow!("unknown type: '{}'", ty)).context("read_raw_packet: 6");
             }
         }
-        // let presum = buf[..10].iter().fold(0u8, |x, y| x.wrapping_add(*y));
-        // if presum != buf[10] {
-        //     println!("mismatch: ")
-        //     return Err(anyhow!("sum mismatch")).context("read_raw_packet: 5");
-        // }
+        let presum = buf[..=9].iter().fold(0u8, |x, y| x.wrapping_add(*y));
+        if presum != buf[10] {
+            println!("mismatch: {} != {}", presum, buf[10]);
+            return Err(anyhow!("sum mismatch")).context("read_raw_packet: 5");
+        }
         Ok(buf)
     }
 
