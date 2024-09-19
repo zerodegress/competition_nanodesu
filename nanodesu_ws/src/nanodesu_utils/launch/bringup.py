@@ -64,31 +64,31 @@ def generate_launch_description():
                 package='rf2o_laser_odometry',
                 executable='rf2o_laser_odometry_node',
                 name='rf2o_laser_odometry_node',
-                output='screen',
+                # output='screen', # 太吵了
                 parameters=[
-                    {'odom_topic': '/odom'},
+                    {'odom_topic': '/odom_raw'},
                     {'publish_tf': False},
                     {'base_frame_id': 'base_link'},
                     {'odom_frame_id', 'odom'},
                     {'init_pose_from_topic': ''},
-                    {'freq': 10.0},
+                    {'freq': 20.0},
                     {'verbose': False},
                     {
                         'laser_scan_topic': '/laser_scan',
                     },
                 ],
             ),
-            # Node(
-            #     package='robot_localization',
-            #     executable='ekf_node',
-            #     name='ekf_filter_node',
-            #     output='screen',
-            #     parameters=[
-            #         str(get_package_share_path('nanodesu_utils') / 'params' / 'odom_ekf.yaml'),
-            #         {'use_sim_time': False},
-            #     ],
-            #     remappings=[('/odometry/filtered', '/odom')],
-            # ),
+            Node(
+                package='robot_localization',
+                executable='ekf_node',
+                name='ekf_filter_node',
+                output='screen',
+                parameters=[
+                    str(get_package_share_path('nanodesu_utils') / 'params' / 'odom_ekf.yaml'),
+                    {'use_sim_time': False},
+                ],
+                remappings=[('/odometry/filtered', '/odom')],
+            ),
             Node(
                 package='nanodesu_utils',
                 executable='fuck_slam_toolbox',
