@@ -74,7 +74,7 @@ def generate_launch_description():
                     {'freq': 20.0},
                     {'verbose': False},
                     {
-                        'laser_scan_topic': '/laser_scan',
+                        'laser_scan_topic': '/laser_scan_filtered',
                     },
                 ],
             ),
