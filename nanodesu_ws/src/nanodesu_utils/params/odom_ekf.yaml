@@ -186,9 +186,9 @@ ekf_filter_node:
         false,
         false,
         false, #沿x/y/z轴的线速度
-        true,
-        true,
-        true, #绕x/y/z轴的角速度
+        false,
+        false,
+        false, #绕x/y/z轴的角速度
         false,
         false,
         false,
