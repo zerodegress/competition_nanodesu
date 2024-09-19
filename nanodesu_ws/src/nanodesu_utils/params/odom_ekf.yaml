@@ -190,8 +190,8 @@ ekf_filter_node:
         false,
         false,
         true, #绕x/y/z轴的角速度
-        false,
-        false,
+        true,
+        true,
         false,
       ] #沿x/y/z轴的加速度
     imu0_nodelay: false

@@ -23,7 +23,7 @@ class FuckSlamToolbox(Node):
             data.ranges = data.ranges[: self.range_len]
             filtered.publish(data)
 
-        self.create_subscription(LaserScan, '/laser_scan', filter, qos_profile=10)
+        self.create_subscription(LaserScan, '/laser_scan', filter, qos_profile=100)
 
 
 def main(args=None):
