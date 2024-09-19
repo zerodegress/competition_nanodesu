@@ -68,7 +68,7 @@ def generate_launch_description():
                 parameters=[
                     {'odom_topic': '/odom_raw'},
                     {'publish_tf': False},
-                    {'base_frame_id': 'base_link'},
+                    {'base_frame_id': 'laser_link'},
                     {'odom_frame_id', 'odom'},
                     {'init_pose_from_topic': ''},
                     {'freq': 20.0},
@@ -77,6 +77,7 @@ def generate_launch_description():
                         'laser_scan_topic': '/laser_scan_filtered',
                     },
                 ],
+                arguments=['--ros-args', '--log-level', 'ERROR'],
             ),
             Node(
                 package='robot_localization',
