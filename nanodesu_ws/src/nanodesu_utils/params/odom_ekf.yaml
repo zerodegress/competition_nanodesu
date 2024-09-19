@@ -183,7 +183,7 @@ ekf_filter_node:
         false, #x-y-z坐标系的坐标（机器人位置）
         false,
         false,
-        true, #绕x/y/z轴的角度（机器人方向）
+        false, #绕x/y/z轴的角度（机器人方向）
         false,
         false,
         false, #沿x/y/z轴的线速度
