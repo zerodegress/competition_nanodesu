@@ -4,6 +4,8 @@ from rclpy.node import Node
 
 from sensor_msgs.msg import LaserScan
 
+from math import floor
+
 
 class FuckSlamToolbox(Node):
     def __init__(self):
@@ -13,7 +15,9 @@ class FuckSlamToolbox(Node):
 
         def filter(data: LaserScan):
             if self.range_len == -1:
-                self.range_len = int((data.angle_max - data.angle_min) / data.angle_increment)
+                self.range_len = floor(
+                    int((data.angle_max - data.angle_min) / data.angle_increment)
+                )
             # if len(data.ranges) > self.range_len:
             #     data.ranges = data.ranges[: self.range_len]
             # else:
