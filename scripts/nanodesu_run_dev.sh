@@ -1,0 +1,12 @@
+#!/bin/bash
+
+podman run -it --rm \
+    --cgroups=disabled \
+    --pod=pod \
+    --network=host \
+    --device=/dev/ttyUSB0:/dev/ttyUSB0 \
+    --device=/dev/imu:/dev/imu \
+    --device=/dev/ttyACM0:/dev/ttyACM0 \
+    --volume="$(pwd):/nanodesu" \
+    nanodesu-dev:latest \
+    "$@"
