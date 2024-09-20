@@ -20,5 +20,17 @@ def generate_launch_description():
                     'laser_link',
                 ],
             ),
+            Node(
+                package='tf2_ros',
+                executable='static_transform_publisher',
+                name='base_link_to_base_footprint',
+                namespace='nanodesu_transform',
+                arguments=[
+                    '--frame-id',
+                    'base_link',
+                    '--child-frame-id',
+                    'base_footprint',
+                ],
+            ),
         ]
     )

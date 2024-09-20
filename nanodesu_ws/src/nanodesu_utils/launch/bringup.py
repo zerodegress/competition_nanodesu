@@ -34,32 +34,8 @@ def generate_launch_description():
                     )
                 )
             ),
-            # Node(
-            #     package='tf2_ros',
-            #     executable='static_transform_publisher',
-            #     name='odom_to_base_footprint',
-            #     namespace='nanodesu_transform',
-            #     arguments=[
-            #         '--frame-id',
-            #         'odom',
-            #         '--child-frame-id',
-            #         'base_footprint',
-            #     ],
-            # ),
-            # Node(
-            #     package='tf2_ros',
-            #     executable='static_transform_publisher',
-            #     name='base_link_to_base_footprint',
-            #     namespace='nanodesu_transform',
-            #     arguments=[
-            #         '--frame-id',
-            #         'base_link',
-            #         '--child-frame-id',
-            #         'base_footprint',
-            #     ],
-            # ),
-            # Node(package='nanodesu_driver', executable='chassis', output='screen'),
-            # Node(package='nanodesu_driver', executable='imu', output='screen'),
+            Node(package='nanodesu_driver', executable='chassis', output='screen'),
+            Node(package='nanodesu_driver', executable='imu', output='screen'),
             # Node(
             #     package='rf2o_laser_odometry',
             #     executable='rf2o_laser_odometry_node',
@@ -96,17 +72,17 @@ def generate_launch_description():
             #     output='screen',
             #     namespace='nanodesu_utils',
             # ),
-            # LifecycleNode(
-            #     package='lslidar_driver',
-            #     executable='lslidar_driver_node',
-            #     name='lslidar_driver_node',
-            #     output='screen',
-            #     emulate_tty=True,
-            #     namespace='',
-            #     parameters=[
-            #         str(get_package_share_path('nanodesu_utils') / 'params' / 'lslidar.yaml')
-            #     ],
-            # ),
+            LifecycleNode(
+                package='lslidar_driver',
+                executable='lslidar_driver_node',
+                name='lslidar_driver_node',
+                output='screen',
+                emulate_tty=True,
+                namespace='',
+                parameters=[
+                    str(get_package_share_path('nanodesu_utils') / 'params' / 'lslidar.yaml')
+                ],
+            ),
             # IncludeLaunchDescription(
             #     PythonLaunchDescriptionSource(
             #         str(
