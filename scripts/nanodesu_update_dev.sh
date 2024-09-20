@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# git pull "$@"
+git pull "$@"
 podman build -t nanodesu-dev:latest -f Dockerfile.dev .
 
 podman run -it --rm \
