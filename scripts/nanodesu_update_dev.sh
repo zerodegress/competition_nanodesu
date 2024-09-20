@@ -12,4 +12,4 @@ podman run -it --rm \
     --device=/dev/ttyACM0:/dev/ttyACM0 \
     --volume="$(pwd):/nanodesu" \
     nanodesu-dev:latest \
-    bash -c "cd /nanodesu/nanodesu_ws && colcon --log-level INFO build;"
+    bash -c "cd /nanodesu/nanodesu_ws && colcon build --event-handlers console_direct+;"
