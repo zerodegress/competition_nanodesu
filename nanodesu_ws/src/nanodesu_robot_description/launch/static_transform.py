@@ -12,8 +12,8 @@ def generate_launch_description():
                 name='base_link_to_laser_link',
                 namespace='nanodesu_transform',
                 arguments=[
-                    # '--yaw',
-                    # '3.1415926',
+                    '--yaw',
+                    '3.1415926',
                     '--frame-id',
                     'base_link',
                     '--child-frame-id',
