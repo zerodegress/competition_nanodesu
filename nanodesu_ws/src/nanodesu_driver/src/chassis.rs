@@ -17,7 +17,7 @@ async fn main() -> anyhow::Result<()> {
     let logger = node.logger().to_owned();
 
     let mut cmd_vel =
-        node.subscribe::<r2r::geometry_msgs::msg::Twist>("/cmd_vel_nav", QosProfile::default())?;
+        node.subscribe::<r2r::geometry_msgs::msg::Twist>("/cmd_vel", QosProfile::default())?;
 
     let nodespin = tokio::task::spawn_blocking(move || loop {
         node.spin_once(std::time::Duration::from_millis(100));
