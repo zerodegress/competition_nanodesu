@@ -24,6 +24,8 @@ async fn main() -> anyhow::Result<()> {
     });
 
     while let Some(msg) = cmd_vel.next().await {
+        r2r::log_info!(&logger, "recv");
+
         let x: f64 = msg.linear.x;
         let y: f64 = msg.linear.y;
         let a: f64 = msg.angular.z;
