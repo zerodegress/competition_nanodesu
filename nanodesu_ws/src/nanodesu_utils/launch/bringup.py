@@ -45,7 +45,7 @@ def generate_launch_description():
                 parameters=[
                     {'odom_topic': '/odom_raw'},
                     {'publish_tf': False},
-                    {'base_frame_id': 'laser_link'},
+                    {'base_frame_id': 'base_link'},
                     {'odom_frame_id', 'odom'},
                     {'init_pose_from_topic': ''},
                     {'freq': 20.0},
