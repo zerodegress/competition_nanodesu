@@ -12,7 +12,7 @@ async fn main() -> anyhow::Result<()> {
     let mut serial = ChassisSerial::new().await?;
 
     let ctx = r2r::Context::create()?;
-    let mut node = r2r::Node::create(ctx, "chassis", "/nanodesu_driver")?;
+    let mut node = r2r::Node::create(ctx, "chassis", "nanodesu_driver")?;
 
     let logger = node.logger().to_owned();
 
@@ -22,6 +22,7 @@ async fn main() -> anyhow::Result<()> {
     let nodespin = tokio::task::spawn_blocking(move || loop {
         node.spin_once(std::time::Duration::from_millis(100));
     });
+    r2r::log_info!(&logger, "ready");
 
     while let Some(msg) = cmd_vel.next().await {
         r2r::log_info!(&logger, "recv");
