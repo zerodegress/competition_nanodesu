@@ -15,7 +15,12 @@ setup(
         ),
         (
             'share/' + package_name + '/params',
-            ['params/lslidar.yaml', 'params/slam_toolbox.yaml', 'params/odom_ekf.yaml'],
+            [
+                'params/lslidar.yaml',
+                'params/slam_toolbox.yaml',
+                'params/odom_ekf.yaml',
+                'params/nav2.yaml',
+            ],
         ),
         ('share/' + package_name + '/rviz', ['rviz/simulation.rviz', 'rviz/inspect.rviz']),
         ('share/' + package_name + '/cartorgrapher', ['cartorgrapher/nanodesu.lua']),
