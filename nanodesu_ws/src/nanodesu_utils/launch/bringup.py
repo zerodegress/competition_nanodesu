@@ -36,36 +36,37 @@ def generate_launch_description():
             ),
             Node(package='nanodesu_driver', executable='chassis', output='screen'),
             Node(package='nanodesu_driver', executable='imu', output='screen'),
-            # Node(
-            #     package='rf2o_laser_odometry',
-            #     executable='rf2o_laser_odometry_node',
-            #     name='rf2o_laser_odometry_node',
-            #     # output='screen', # 太吵了
-            #     parameters=[
-            #         {'odom_topic': '/odom_raw'},
-            #         {'publish_tf': False},
-            #         {'base_frame_id': 'laser_link'},
-            #         {'odom_frame_id', 'odom'},
-            #         {'init_pose_from_topic': ''},
-            #         {'freq': 20.0},
-            #         {'verbose': False},
-            #         {
-            #             'laser_scan_topic': '/laser_scan_filtered',
-            #         },
-            #     ],
-            #     arguments=['--ros-args', '--log-level', 'ERROR'],
-            # ),
-            # Node(
-            #     package='robot_localization',
-            #     executable='ekf_node',
-            #     name='ekf_filter_node',
-            #     output='screen',
-            #     parameters=[
-            #         str(get_package_share_path('nanodesu_utils') / 'params' / 'odom_ekf.yaml'),
-            #         {'use_sim_time': False},
-            #     ],
-            #     remappings=[('/odometry/filtered', '/odom')],
-            # ),
+            Node(
+                # 这个节点会输出： [WARNING] [launch_ros.actions.node]: Parameter file path is not a file: odomodom_frame_id，原因不明
+                package='rf2o_laser_odometry',
+                executable='rf2o_laser_odometry_node',
+                name='rf2o_laser_odometry_node',
+                # output='screen', # 太吵了
+                parameters=[
+                    {'odom_topic': '/odom_raw'},
+                    {'publish_tf': False},
+                    {'base_frame_id': 'laser_link'},
+                    {'odom_frame_id', 'odom'},
+                    {'init_pose_from_topic': ''},
+                    {'freq': 20.0},
+                    {'verbose': False},
+                    {
+                        'laser_scan_topic': '/laser_scan_filtered',
+                    },
+                ],
+                arguments=['--ros-args', '--log-level', 'ERROR'],
+            ),
+            Node(
+                package='robot_localization',
+                executable='ekf_node',
+                name='ekf_filter_node',
+                output='screen',
+                parameters=[
+                    str(get_package_share_path('nanodesu_utils') / 'params' / 'odom_ekf.yaml'),
+                    {'use_sim_time': False},
+                ],
+                remappings=[('/odometry/filtered', '/odom')],
+            ),
             Node(
                 package='nanodesu_utils',
                 executable='fuck_slam_toolbox',
@@ -83,30 +84,30 @@ def generate_launch_description():
                     str(get_package_share_path('nanodesu_utils') / 'params' / 'lslidar.yaml')
                 ],
             ),
-            # IncludeLaunchDescription(
-            #     PythonLaunchDescriptionSource(
-            #         str(
-            #             get_package_share_path('slam_toolbox') / 'launch' / 'online_async_launch.py'
-            #         )
-            #     ),
-            #     launch_arguments={
-            #         'slam_params_file': str(
-            #             get_package_share_path('nanodesu_utils') / 'params' / 'slam_toolbox.yaml'
-            #         ),
-            #         'use_sim_time': 'false',
-            #     }.items(),
-            # ),
-            # IncludeLaunchDescription(
-            #     PythonLaunchDescriptionSource(
-            #         str(get_package_share_path('nav2_bringup') / 'launch' / 'navigation_launch.py')
-            #     ),
-            #     launch_arguments={
-            #         'params_file': str(
-            #             get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
-            #         ),
-            #         'use_sim_time': 'false',
-            #     }.items(),
-            # ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    str(
+                        get_package_share_path('slam_toolbox') / 'launch' / 'online_async_launch.py'
+                    )
+                ),
+                launch_arguments={
+                    'slam_params_file': str(
+                        get_package_share_path('nanodesu_utils') / 'params' / 'slam_toolbox.yaml'
+                    ),
+                    'use_sim_time': 'false',
+                }.items(),
+            ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    str(get_package_share_path('nav2_bringup') / 'launch' / 'navigation_launch.py')
+                ),
+                launch_arguments={
+                    'params_file': str(
+                        get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
+                    ),
+                    'use_sim_time': 'false',
+                }.items(),
+            ),
             # Node(
             #     package='cartographer_ros',
             #     executable='cartographer_node',
