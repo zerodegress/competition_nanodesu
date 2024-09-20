@@ -97,17 +97,17 @@ def generate_launch_description():
                     'use_sim_time': 'false',
                 }.items(),
             ),
-            # IncludeLaunchDescription(
-            #     PythonLaunchDescriptionSource(
-            #         str(get_package_share_path('nav2_bringup') / 'launch' / 'navigation_launch.py')
-            #     ),
-            #     launch_arguments={
-            #         'params_file': str(
-            #             get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
-            #         ),
-            #         'use_sim_time': 'false',
-            #     }.items(),
-            # ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    str(get_package_share_path('nav2_bringup') / 'launch' / 'navigation_launch.py')
+                ),
+                launch_arguments={
+                    'params_file': str(
+                        get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
+                    ),
+                    'use_sim_time': 'false',
+                }.items(),
+            ),
             # Node(
             #     package='cartographer_ros',
             #     executable='cartographer_node',
