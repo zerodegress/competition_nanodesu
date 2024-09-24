@@ -18,9 +18,7 @@ class FuckSlamToolbox(Node):
                 if data.ranges[i] < 5.0:
                     data.ranges[i] = 9999999.0
             if self.range_len == -1:
-                self.range_len = floor(
-                    int((data.angle_max - data.angle_min) / data.angle_increment)
-                )
+                self.range_len = floor((data.angle_max - data.angle_min) / data.angle_increment)
             # if len(data.ranges) > self.range_len:
             #     data.ranges = data.ranges[: self.range_len]
             # else:
