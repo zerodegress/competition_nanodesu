@@ -14,7 +14,7 @@ class Teleop(Node):
     def __init__(self):
         super().__init__('teleop', namespace='nanodesu_utils')
         self.__cmd_vel_pub: Publisher = self.create_publisher(
-            msg_type=Twist, topic='cmd_vel', qos_profile=10
+            msg_type=Twist, topic='/cmd_vel', qos_profile=10
         )
         while True:
             old_settings = termios.tcgetattr(sys.stdin)
@@ -38,6 +38,7 @@ class Teleop(Node):
             else:
                 self.set_vel((0.0, 0.0, 0.0))
                 exit(0)
+            print(cmd)
 
     def set_vel(self, vel: Tuple[float, float, float]):
         twist = Twist()
