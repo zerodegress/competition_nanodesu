@@ -15,7 +15,7 @@ class FuckSlamToolbox(Node):
 
         def filter(data: LaserScan):
             for i in range(len(data.ranges)):
-                if data.ranges[i] < 5.0:
+                if data.ranges[i] < 0.5:
                     data.ranges[i] = -1.0
             if self.range_len == -1:
                 self.range_len = floor((data.angle_max - data.angle_min) / data.angle_increment)
