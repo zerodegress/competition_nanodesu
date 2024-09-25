@@ -11,7 +11,13 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (
             'share/' + package_name + '/launch',
-            ['launch/bringup.py', 'launch/simulation.py', 'launch/inspect.py'],
+            [
+                'launch/bringup.py',
+                'launch/simulation.py',
+                'launch/inspect.py',
+                'launch/driver.py',
+                'launch/mapping_nav.py',
+            ],
         ),
         (
             'share/' + package_name + '/params',
