@@ -54,7 +54,6 @@ RUN cargo install cargo-ament-build;
 ARG GITHUB_MIRROR
 RUN pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-ros-cargo.git"; \
     pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-cargo.git";
-
 RUN apt-get update && apt-get install -y libpcap-dev \
     ros-iron-diagnostic-updater \
     ros-iron-navigation2 \
@@ -75,6 +74,8 @@ RUN apt-get update && apt-get install -y libpcap-dev \
 RUN set -eux; \
     cd /nanodesu/nanodesu_ws; \
     /ros_entrypoint.sh colcon build;
+
+RUN apt-get update && apt-get install -y ros-iron-pointcloud-to-laserscan;
 
 ENTRYPOINT [ "/scripts/ros_entrypoint.sh" ]
 CMD [ "bash" ]
