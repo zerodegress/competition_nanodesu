@@ -10,7 +10,8 @@ def generate_launch_description():
             Node(
                 package='usb_cam',
                 executable='usb_cam_node_exe',
-                name='usb_cam_0',
+                name='node',
+                namespace='usb_cam_0',
                 parameters=[
                     {'video_device': '/dev/video0', 'frame_id': 'cam0_link', 'camera_name': 'cam0'}
                 ],
