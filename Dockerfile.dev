@@ -1,6 +1,6 @@
 ARG DOCKER_REGISTRY=dockerpull.com
 ARG DEBIAN_FRONTEND=noninteractive
-ARG GITHUB_MIRROR=github.hscsec.cn
+ARG GITHUB_MIRROR=github.com
 ARG GITHUB_USER_CONTENT_MIRROR=raw.staticdn.net
 
 # ARG USER=nanodesu
@@ -74,9 +74,15 @@ RUN pip3 install "git+https://$GITHUB_MIRROR/colcon/colcon-ros-cargo.git"; \
 RUN apt-get update && apt-get install -y libpcap-dev \
     ros-iron-diagnostic-updater \
     ros-iron-navigation2 \
-    ros-iron-nav2-bringup \
-    ros-iron-cartographer-ros \
-    ros-iron-cartographer-rviz;
+    ros-iron-nav2-bringup
+
+RUN apt-get update && apt-get install -y \
+    ros-iron-pointcloud-to-laserscan \
+    ros-iron-topic-tools \
+    ros-iron-rqt-tf-tree \
+    ros-iron-odom-to-tf-ros2 \
+    ros-iron-laser-filters \
+    ros-iron-usb-cam
 
 RUN echo "source /opt/ros/iron/setup.bash;" >> ~/.bashrc
 
