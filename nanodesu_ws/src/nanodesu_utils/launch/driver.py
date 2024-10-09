@@ -7,6 +7,13 @@ from launch_ros.actions import Node, LifecycleNode
 def generate_launch_description():
     return LaunchDescription(
         [
+            Node(
+                package='usb_cam',
+                executable='usb_cam_node_exe',
+                name='usb_cam_0',
+                output='screen',
+                parameters=[('video_device', '/dev/video0')],
+            ),
             Node(package='nanodesu_driver', executable='chassis', output='screen'),
             Node(package='nanodesu_driver', executable='imu', output='screen'),
             LifecycleNode(
