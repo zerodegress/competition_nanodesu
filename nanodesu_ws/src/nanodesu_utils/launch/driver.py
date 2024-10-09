@@ -12,9 +12,7 @@ def generate_launch_description():
                 executable='usb_cam_node_exe',
                 name='usb_cam_0',
                 parameters=[
-                    ('video_device', '/dev/video0'),
-                    ('frame_id', 'cam_0'),
-                    ('camera_name', 'cam_0'),
+                    {'video_device': '/dev/video0', 'frame_id': 'cam0_link', 'camera_name': 'cam0'}
                 ],
             ),
             Node(package='nanodesu_driver', executable='chassis', output='screen'),
