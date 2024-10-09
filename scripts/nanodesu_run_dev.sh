@@ -7,6 +7,8 @@ podman run -it --rm \
     --device=/dev/ttyUSB0:/dev/ttyUSB0 \
     --device=/dev/imu:/dev/imu \
     --device=/dev/ttyACM0:/dev/ttyACM0 \
+    --device=/dev/video0:/dev/video0 \
+    --device=/dev/video1:/dev/video1 \
     --volume="$(pwd):/nanodesu" \
     --env=DISPLAY=$DISPLAY \
     nanodesu-dev:latest \
