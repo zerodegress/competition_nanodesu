@@ -13,7 +13,7 @@ slam_toolbox:
     map_frame: map
     base_frame: base_link
     scan_topic: /laser_scan_filtered
-    scan_queue_size: 1
+    scan_queue_size: 1000
     use_map_saver: true
     mode: mapping #localization
 
@@ -41,7 +41,7 @@ slam_toolbox:
     minimum_time_interval: 3600.0
     minimum_travel_distance: 0.2
     minimum_travel_heading: 0.174 #in radians
-    scan_buffer_size: 70
+    scan_buffer_size: 700
     scan_buffer_maximum_scan_distance: 20.0
     link_match_minimum_response_fine: 0.8
     link_scan_maximum_distance: 10.0

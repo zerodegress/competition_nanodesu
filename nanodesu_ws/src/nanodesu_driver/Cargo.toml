@@ -11,6 +11,10 @@ path = "src/chassis.rs"
 name = "imu"
 path = "src/imu.rs"
 
+[[bin]]
+name = "simulation"
+path = "src/simulation.rs"
+
 [dependencies]
 r2r.workspace = true
 futures.workspace = true
@@ -18,3 +22,5 @@ tokio.workspace = true
 anyhow.workspace = true
 tokio-serial.workspace = true
 nalgebra.workspace = true
+rand.workspace = true
+tf_r2r.workspace = true

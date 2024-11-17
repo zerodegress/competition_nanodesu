@@ -21,16 +21,7 @@ def generate_launch_description():
                     str(
                         get_package_share_path('nanodesu_robot_description')
                         / 'launch'
-                        / 'static_transform.py'
-                    )
-                )
-            ),
-            IncludeLaunchDescription(
-                PythonLaunchDescriptionSource(
-                    str(
-                        get_package_share_path('nanodesu_robot_description')
-                        / 'launch'
-                        / 'robot_model.py'
+                        / 'robot_model.launch.py'
                     )
                 )
             ),

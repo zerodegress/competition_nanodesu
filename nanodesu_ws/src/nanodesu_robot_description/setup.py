@@ -11,7 +11,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (
             'share/' + package_name + '/launch',
-            ['launch/static_transform.py', 'launch/robot_model.py'],
+            ['launch/static_transform.launch.py', 'launch/robot_model.launch.py'],
         ),
         ('share/' + package_name + '/urdf', ['urdf/nanodesu.urdf']),
         ('share/' + package_name + '/meshes', ['meshes/base_link.stl']),

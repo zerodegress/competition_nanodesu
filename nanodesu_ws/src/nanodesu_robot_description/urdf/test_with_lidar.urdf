@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="robot_with_lidar">
+    <link name="base_link">
+        <inertial>
+            <mass value="1.0" />
+            <origin xyz="0 0 0" />
+            <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01" />
+        </inertial>
+    </link>
+
+    <gazebo>
+        <sensor type="ray" name="laser_sensor">
+            <pose>0 0 0.1 0 0 0</pose> <!-- 传感器的位置 -->
+            <visualize>true</visualize>  <!-- 在 Gazebo 中可视化 -->
+            <update_rate>10</update_rate> <!-- 传感器更新速率 -->
+            <ray>
+                <scan>
+                    <horizontal>
+                        <samples>720</samples> <!-- 扫描的样本数 -->
+                        <resolution>1</resolution>
+                        <min_angle>-1.57</min_angle> <!-- 最小角度 -->
+                        <max_angle>1.57</max_angle>  <!-- 最大角度 -->
+                    </horizontal>
+                </scan>
+                <range>
+                    <min>0.1</min>   <!-- 最小扫描距离 -->
+                    <max>30.0</max>  <!-- 最大扫描距离 -->
+                    <resolution>0.01</resolution>
+                </range>
+            </ray>
+            <plugin name="gazebo_ros_laser" filename="libgazebo_ros_laser.so">
+                <robotNamespace>/robot</robotNamespace>
+                <frameName>base_link</frameName>
+                <topicName>/scan</topicName>
+            </plugin>
+        </sensor>
+    </gazebo>
+</robot>
+  

@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 import rclpy
+import rclpy.clock
 from rclpy.node import Node
+from rclpy.qos import QoSProfile
 
 from sensor_msgs.msg import LaserScan
 
@@ -11,24 +13,25 @@ class FuckSlamToolbox(Node):
     def __init__(self):
         super().__init__('fuck_slam_toolbox', namespace='nanodesu_utils')
         self.range_len = -1
-        filtered = self.create_publisher(LaserScan, '/laser_scan_filtered', qos_profile=100)
+        filtered = self.create_publisher(
+            LaserScan,
+            '/laser_scan_filtered',
+            qos_profile=10,
+        )
 
         def filter(data: LaserScan):
-            for i in range(len(data.ranges)):
-                if data.ranges[i] < 0.5:
-                    data.ranges[i] = -1.0
-            if self.range_len == -1:
-                self.range_len = ceil((data.angle_max - data.angle_min) / data.angle_increment)
-            # if len(data.ranges) > self.range_len:
-            #     data.ranges = data.ranges[: self.range_len]
-            # else:
-            #     data.ranges = array(
-            #         'f', list(data.ranges) + [0.0] * (self.range_len - len(data.ranges))
-            #     )
-            data.ranges = data.ranges[: self.range_len]
+            now = rclpy.clock.Clock().now()
+            data.header.stamp = now.to_msg()
+            data.time_increment = 0.0000004
+            data.scan_time = 0.0000004 * 360.0
             filtered.publish(data)
 
-        self.create_subscription(LaserScan, '/laser_scan', filter, qos_profile=100)
+        self.create_subscription(
+            LaserScan,
+            '/laser_scan_as_filtered',
+            filter,
+            qos_profile=QoSProfile(depth=10, reliability=rclpy.qos.ReliabilityPolicy.BEST_EFFORT),
+        )
 
 
 def main(args=None):

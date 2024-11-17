@@ -12,11 +12,12 @@ setup(
         (
             'share/' + package_name + '/launch',
             [
-                'launch/bringup.py',
-                'launch/simulation.py',
-                'launch/inspect.py',
-                'launch/driver.py',
-                'launch/mapping_nav.py',
+                'launch/bringup.launch.py',
+                'launch/simulation.launch.py',
+                'launch/inspect.launch.py',
+                'launch/driver.launch.py',
+                'launch/mapping_nav.launch.py',
+                'launch/nav.launch.py',
             ],
         ),
         (
