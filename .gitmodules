@@ -1,0 +1,3 @@
+[submodule "ImgRecoServer"]
+	path = ImgRecoServer
+	url = git@github.com:LuckyKingLab/ImgRecoServer.git
