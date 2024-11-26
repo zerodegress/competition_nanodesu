@@ -19,6 +19,7 @@ setup(
                 'launch/mapping_nav.launch.py',
                 'launch/nav.launch.py',
                 'launch/keepout.launch.py',
+                'launch/master.launch.py',
             ],
         ),
         (

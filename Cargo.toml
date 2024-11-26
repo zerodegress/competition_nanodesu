@@ -1,9 +1,6 @@
 [workspace]
 resolver = "2"
-members = [
-    "nanodesu_ws/src/nanodesu_test_rust",
-    "nanodesu_ws/src/nanodesu_driver",
-]
+members = ["nanodesu_ws/src/nanodesu_rust"]
 
 [workspace.dependencies]
 tokio = { version = "1", features = ["full"] }
@@ -11,9 +8,10 @@ serde = { version = "1", features = ["derive"] }
 anyhow = "1"
 thiserror = "1"
 futures = "0.3.30"
-r2r = "0.9.0"
+r2r = "0.9.4"
 tokio-serial = "5.4.1"
 log = "1"
 nalgebra = "0.33.0"
 rand = "0.8"
 tf_r2r = { version = "0.2.0", features = ["ros2"] }
+regex = "1.11.1"

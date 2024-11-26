@@ -7,7 +7,7 @@ use std::{
 
 use futures::FutureExt;
 use nalgebra::{Isometry2, Vector2};
-use r2r::{geometry_msgs, nanodesu_msgs};
+use r2r::{geometry_msgs, nanodesu_msgs, QosProfile};
 use regex::Regex;
 
 #[derive(Default)]
@@ -77,6 +77,76 @@ impl NavClient {
     }
 }
 
+struct RecognizeClient {
+    recognize_bicycle: r2r::Client<nanodesu_msgs::srv::RecognizeBicycle::Service>,
+    recognize_crowds: r2r::Client<nanodesu_msgs::srv::RecognizeCrowds::Service>,
+    recognize_fire: r2r::Client<nanodesu_msgs::srv::RecognizeFire::Service>,
+    recognize_plate: r2r::Client<nanodesu_msgs::srv::RecognizePlate::Service>,
+    recognize_traffic_light: r2r::Client<nanodesu_msgs::srv::RecognizeTrafficLight::Service>,
+}
+
+impl RecognizeClient {
+    pub fn new(node: &mut r2r::Node) -> anyhow::Result<Self> {
+        Ok(Self {
+            recognize_bicycle: node
+                .create_client("/nanodesu_recognize/bicycle", QosProfile::default())?,
+            recognize_crowds: node
+                .create_client("/nanodesu_recognize/crowds", QosProfile::default())?,
+            recognize_fire: node
+                .create_client("/nanodesu_recognize/fire", QosProfile::default())?,
+            recognize_plate: node
+                .create_client("/nanodesu_recognize/plate", QosProfile::default())?,
+            recognize_traffic_light: node
+                .create_client("/nanodesu_recognize/traffic_light", QosProfile::default())?,
+        })
+    }
+
+    pub async fn recognize_bicycle(
+        &self,
+    ) -> anyhow::Result<nanodesu_msgs::srv::RecognizeBicycle::Response> {
+        Ok(self
+            .recognize_bicycle
+            .request(&nanodesu_msgs::srv::RecognizeBicycle::Request {})?
+            .await?)
+    }
+
+    pub async fn recognize_crowds(
+        &self,
+    ) -> anyhow::Result<nanodesu_msgs::srv::RecognizeCrowds::Response> {
+        Ok(self
+            .recognize_crowds
+            .request(&nanodesu_msgs::srv::RecognizeCrowds::Request {})?
+            .await?)
+    }
+
+    pub async fn recognize_fire(
+        &self,
+    ) -> anyhow::Result<nanodesu_msgs::srv::RecognizeFire::Response> {
+        Ok(self
+            .recognize_fire
+            .request(&nanodesu_msgs::srv::RecognizeFire::Request {})?
+            .await?)
+    }
+
+    pub async fn recognize_plate(
+        &self,
+    ) -> anyhow::Result<nanodesu_msgs::srv::RecognizePlate::Response> {
+        Ok(self
+            .recognize_plate
+            .request(&nanodesu_msgs::srv::RecognizePlate::Request {})?
+            .await?)
+    }
+
+    pub async fn recognize_traffic_light(
+        &self,
+    ) -> anyhow::Result<nanodesu_msgs::srv::RecognizeTrafficLight::Response> {
+        Ok(self
+            .recognize_traffic_light
+            .request(&nanodesu_msgs::srv::RecognizeTrafficLight::Request {})?
+            .await?)
+    }
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let ctx = r2r::Context::create()?;
@@ -102,6 +172,7 @@ async fn main() -> anyhow::Result<()> {
     }));
 
     let nav_client = NavClient::new(&mut node)?;
+    let recognize_client = RecognizeClient::new(&mut node)?;
 
     tokio::spawn(async move {
         nav_client

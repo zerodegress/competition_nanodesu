@@ -30,6 +30,9 @@ endif()
 rosidl_generate_interfaces(nanodesu_msgs
   "msg/Hello.msg"
   "srv/Hello.srv"
+  "srv/PlayTTS.srv"
+  "srv/RecognizeBicycle.srv"
+  "srv/RecognizeTrafficLight.srv"
   "srv/RecognizeCrowds.srv"
   "srv/RecognizeFire.srv"
   "srv/RecognizePlate.srv"

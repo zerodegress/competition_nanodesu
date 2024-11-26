@@ -46,6 +46,20 @@ struct RecognizePlateResData {
     pub confidence: f32,
 }
 
+#[derive(Deserialize)]
+struct RecognizeBicycleRes {
+    pub status: String,
+    pub msg: Option<String>,
+    pub data: Option<RecognizeBicycleResData>,
+}
+
+#[derive(Deserialize, Default)]
+struct RecognizeBicycleResData {
+    pub count: i32,
+    pub stand_up_count: i32,
+    pub fall_over_count: i32,
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let ctx = r2r::Context::create()?;
@@ -65,22 +79,40 @@ async fn main() -> anyhow::Result<()> {
         let crowds_url = base_url
             .join("bit/recognize/crowds")
             .expect("crowds url error!");
+        let bicycle_url = base_url
+            .join("bit/recognize/bicycle")
+            .expect("bicycle url error!");
+        let traffic_light_url = base_url
+            .join("bit/recognize/traffic")
+            .expect("traffic_light url error!");
 
         let mut recognize_plate_srv = node
             .create_service::<nanodesu_msgs::srv::RecognizePlate::Service>(
-                "/nanodesu_recognize/recognize_plate",
+                "/nanodesu_recognize/plate",
                 QosProfile::default(),
             )?;
 
         let mut recognize_fire_srv = node
             .create_service::<nanodesu_msgs::srv::RecognizeFire::Service>(
-                "/nanodesu_recognize/recognize_fire",
+                "/nanodesu_recognize/fire",
                 QosProfile::default(),
             )?;
 
         let mut recognize_crowds_srv = node
             .create_service::<nanodesu_msgs::srv::RecognizeCrowds::Service>(
-                "/nanodesu_recognize/recognize_crowds",
+                "/nanodesu_recognize/crowds",
+                QosProfile::default(),
+            )?;
+
+        let mut _recognize_traffic_light_srv = node
+            .create_service::<nanodesu_msgs::srv::RecognizeTrafficLight::Service>(
+            "/nanodesu_recognize/traffic_light",
+            QosProfile::default(),
+        )?;
+
+        let mut recognize_bicycle_srv = node
+            .create_service::<nanodesu_msgs::srv::RecognizeBicycle::Service>(
+                "/nanodesu_recognize/bicycle",
                 QosProfile::default(),
             )?;
 
@@ -88,6 +120,8 @@ async fn main() -> anyhow::Result<()> {
             Plate(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizePlate::Service>),
             Fire(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizeFire::Service>),
             Crowds(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizeCrowds::Service>),
+            TrafficLight(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizeTrafficLight::Service>),
+            Bicycle(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizeBicycle::Service>),
             Closed,
         }
 
@@ -104,6 +138,9 @@ async fn main() -> anyhow::Result<()> {
                     }
                     Some(req) = recognize_crowds_srv.next() => {
                         RecognizeReq::Crowds(req)
+                    }
+                    Some(req) = recognize_bicycle_srv.next() => {
+                        RecognizeReq::Bicycle(req)
                     }
                     else => {
                         RecognizeReq::Closed
@@ -172,6 +209,33 @@ async fn main() -> anyhow::Result<()> {
                                         status: res.status,
                                         total: res_data.total_count,
                                         foreigner: res_data.foreigner_count,
+                                    })
+                                {
+                                    // TODO
+                                }
+                            }
+                        }
+                    }
+                    RecognizeReq::TrafficLight(req) => {
+                        todo!()
+                    }
+                    RecognizeReq::Bicycle(req) => {
+                        match req_client.get(bicycle_url.clone()).send().await {
+                            Err(_err) => {
+                                // TODO
+                            }
+                            Ok(res) => {
+                                let res: RecognizeBicycleRes = serde_json::from_str(
+                                    res.text().await.expect("text decode failed").as_str(),
+                                )
+                                .expect("json decode failed");
+                                let res_data = res.data.unwrap_or_default();
+                                if let Err(_err) =
+                                    req.respond(nanodesu_msgs::srv::RecognizeBicycle::Response {
+                                        status: res.status,
+                                        total: res_data.count,
+                                        stand_up: res_data.stand_up_count,
+                                        fall_over: res_data.fall_over_count,
                                     })
                                 {
                                     // TODO

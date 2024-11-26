@@ -27,6 +27,11 @@ path = "src/recognize_server.rs"
 name = "navigation_server"
 path = "src/navigation_server.rs"
 
+[[bin]]
+name = "playsound_server"
+path = "src/playsound_server.rs"
+
+
 [dependencies]
 r2r.workspace = true
 futures.workspace = true
