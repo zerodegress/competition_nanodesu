@@ -17,8 +17,8 @@ def generate_launch_description():
             #         {'video_device': '/dev/video0', 'frame_id': 'cam0_link', 'camera_name': 'cam0'}
             #     ],
             # ),
-            Node(package='nanodesu_driver', executable='chassis', output='screen'),
-            Node(package='nanodesu_driver', executable='imu', output='screen'),
+            Node(package='nanodesu_rust', executable='driver_chassis', output='screen'),
+            Node(package='nanodesu_rust', executable='driver_imu', output='screen'),
             LifecycleNode(
                 package='lslidar_driver',
                 executable='lslidar_driver_node',

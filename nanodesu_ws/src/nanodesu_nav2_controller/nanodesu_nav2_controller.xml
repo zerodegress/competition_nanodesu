@@ -1,0 +1,10 @@
+<class_libraries>
+    <library path="nanodesu_nav2_controller">
+        <class type="nanodesu_nav2_controller::NanodesuController"
+            base_class_type="nav2_core::Controller">
+            <description>
+                nanodesu_nav2_controller
+            </description>
+        </class>
+    </library>
+</class_libraries>

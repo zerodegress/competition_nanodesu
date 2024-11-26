@@ -8,7 +8,7 @@ ekf_filter_node:
 
     # 滤波器输出位置估计的频率，单位为Hz。请注意，过滤器在从其中一个输入接收到至少一条消息之前不会开始计算。
     # 然后，无论是否接收到更多的测量值，它都将以此处指定的频率连续运行。如果未指定，则默认为30。
-    frequency: 20.0
+    frequency: 30.0
 
     # The period, in seconds, after which we consider a sensor to have timed out. In this event, we carry out a predict
     # cycle on the EKF without correcting it. This parameter can be thought of as the minimum frequency with which the
@@ -56,7 +56,7 @@ ekf_filter_node:
 
     # 调试设置。不适合胆小的人。向debug_out_file指定的文件输出数量惊人的信息。我希望你喜欢矩阵！
     # 请注意，将此设置为true将对节点的性能产生严重的有害影响。如果未指定，则默认为false。
-    debug: true 
+    debug: false
 
     # Defaults to "robot_localization_debug.txt" if unspecified. Please specify the full path.
 

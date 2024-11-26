@@ -10,6 +10,7 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 def generate_launch_description():
     map_yaml_file = LaunchConfiguration('map')
+    # mask_yaml_file = LaunchConfiguration('mask')
 
     return LaunchDescription(
         [
@@ -46,20 +47,46 @@ def generate_launch_description():
                 ],
             ),
             Node(
-                package='nanodesu_driver',
-                executable='simulation',
+                package='nanodesu_utils',
+                executable='robot_pose_publisher',
+                output='screen',
+            ),
+            Node(
+                package='nanodesu_rust',
+                executable='driver_simulation',
+                output='screen',
+            ),
+            Node(
+                package='nanodesu_rust',
+                executable='navigation_server',
                 output='screen',
             ),
             TimerAction(
-                period=2.0,
+                period=5.0,
                 actions=[
+                    # IncludeLaunchDescription(
+                    #     PythonLaunchDescriptionSource(
+                    #         str(
+                    #             get_package_share_path('nanodesu_utils')
+                    #             / 'launch'
+                    #             / 'keepout.launch.py'
+                    #         )
+                    #     ),
+                    #     launch_arguments={
+                    #         'params_file': str(
+                    #             get_package_share_path('nanodesu_utils') / 'params' / 'keepout.yaml'
+                    #         ),
+                    #         'mask': mask_yaml_file,
+                    #         'use_sim_time': 'false',
+                    #     }.items(),
+                    # ),
                     Node(
                         package='nav2_map_server',
                         executable='map_server',
                         name='map_server',
                         namespace='',
                         output='screen',
-                        parameters=[{'use_sim_time': False}, {'yaml_filename': map_yaml_file}],
+                        parameters=[{'use_sim_time': False, 'yaml_filename': map_yaml_file}],
                     ),
                     Node(
                         package='nav2_lifecycle_manager',
@@ -72,18 +99,22 @@ def generate_launch_description():
                             {'node_names': ['map_server']},
                         ],
                     ),
+                    # IncludeLaunchDescription(
+                    #     PythonLaunchDescriptionSource(
+                    #         str(
+                    #             get_package_share_path('nav2_bringup')
+                    #             / 'launch'
+                    #             / 'navigation_launch.py'
+                    #         )
+                    #     ),
+                    #     launch_arguments={
+                    #         'params_file': str(
+                    #             get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
+                    #         ),
+                    #         'use_sim_time': 'false',
+                    #     }.items(),
+                    # ),
                 ],
-            ),
-            IncludeLaunchDescription(
-                PythonLaunchDescriptionSource(
-                    str(get_package_share_path('nav2_bringup') / 'launch' / 'navigation_launch.py')
-                ),
-                launch_arguments={
-                    'params_file': str(
-                        get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
-                    ),
-                    'use_sim_time': 'false',
-                }.items(),
             ),
         ]
     )

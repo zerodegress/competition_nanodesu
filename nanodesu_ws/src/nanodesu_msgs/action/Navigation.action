@@ -1,0 +1,6 @@
+geometry_msgs/Pose2D pose
+uint8 type
+---
+uint16 error_code
+---
+geometry_msgs/Pose2D current_pose

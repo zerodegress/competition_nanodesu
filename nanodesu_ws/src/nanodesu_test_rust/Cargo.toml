@@ -1,9 +1,0 @@
-[package]
-name = "nanodesu_test_rust"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-r2r.workspace = true
-futures.workspace = true
-tokio.workspace = true

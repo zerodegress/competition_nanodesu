@@ -12,6 +12,7 @@ from math import pi
 
 def generate_launch_description():
     map = LaunchConfiguration('map')
+    # mask = LaunchConfiguration('mask')
 
     return LaunchDescription(
         [
@@ -52,7 +53,7 @@ def generate_launch_description():
                         'angle_max': pi,  # 2 * pi
                         'angle_increment': 2.0 * pi / 360.0,  # M_PI/360.0
                         'scan_time': 0.0,
-                        'range_min': 0.4,
+                        'range_min': 0.0,
                         'range_max': 200.0,
                         'use_inf': True,
                         'inf_epsilon': 1.0,
@@ -63,6 +64,16 @@ def generate_launch_description():
             Node(
                 package='nanodesu_utils',
                 executable='fuck_slam_toolbox',
+            ),
+            Node(
+                package='nanodesu_utils',
+                executable='robot_pose_publisher',
+                output='screen',
+            ),
+            Node(
+                package='nanodesu_rust',
+                executable='navigation_server',
+                output='screen',
             ),
             Node(
                 # 这个节点会输出： [WARNING] [launch_ros.actions.node]: Parameter file path is not a file: odomodom_frame_id，原因不明
@@ -110,25 +121,41 @@ def generate_launch_description():
                     'map': map,
                 }.items(),
             ),
-            TimerAction(
-                period=20.0,
-                actions=[
-                    IncludeLaunchDescription(
-                        PythonLaunchDescriptionSource(
-                            str(
-                                get_package_share_path('nav2_bringup')
-                                / 'launch'
-                                / 'navigation_launch.py'
-                            )
-                        ),
-                        launch_arguments={
-                            'params_file': str(
-                                get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
-                            ),
-                            'use_sim_time': 'false',
-                        }.items(),
-                    ),
-                ],
-            ),
+            # TimerAction(
+            #     period=20.0,
+            #     actions=[
+            #         IncludeLaunchDescription(
+            #             PythonLaunchDescriptionSource(
+            #                 str(
+            #                     get_package_share_path('nanodesu_utils')
+            #                     / 'launch'
+            #                     / 'keepout.launch.py'
+            #                 )
+            #             ),
+            #             launch_arguments={
+            #                 'params_file': str(
+            #                     get_package_share_path('nanodesu_utils') / 'params' / 'keepout.yaml'
+            #                 ),
+            #                 'mask': mask,
+            #                 'use_sim_time': 'false',
+            #             }.items(),
+            #         ),
+            #         IncludeLaunchDescription(
+            #             PythonLaunchDescriptionSource(
+            #                 str(
+            #                     get_package_share_path('nav2_bringup')
+            #                     / 'launch'
+            #                     / 'navigation_launch.py'
+            #                 )
+            #             ),
+            #             launch_arguments={
+            #                 'params_file': str(
+            #                     get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
+            #                 ),
+            #                 'use_sim_time': 'false',
+            #             }.items(),
+            #         ),
+            #     ],
+            # ),
         ]
     )

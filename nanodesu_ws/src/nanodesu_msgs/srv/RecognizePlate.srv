@@ -1,0 +1,4 @@
+---
+string status
+string text
+float32 confidence

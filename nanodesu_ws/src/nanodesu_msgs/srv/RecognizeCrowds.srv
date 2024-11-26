@@ -1,0 +1,4 @@
+---
+string status
+int32 total
+int32 foreigner

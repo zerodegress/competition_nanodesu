@@ -1,0 +1,44 @@
+[package]
+name = "nanodesu_rust"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "driver_chassis"
+path = "src/driver_chassis.rs"
+
+[[bin]]
+name = "driver_imu"
+path = "src/driver_imu.rs"
+
+[[bin]]
+name = "driver_simulation"
+path = "src/driver_simulation.rs"
+
+[[bin]]
+name = "master"
+path = "src/master.rs"
+
+[[bin]]
+name = "recognize_server"
+path = "src/recognize_server.rs"
+
+[[bin]]
+name = "navigation_server"
+path = "src/navigation_server.rs"
+
+[dependencies]
+r2r.workspace = true
+futures.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+tokio-serial.workspace = true
+nalgebra.workspace = true
+rand.workspace = true
+tf_r2r.workspace = true
+regex.workspace = true
+reqwest = "0.12.9"
+url = "2.5.4"
+pid = "4.0.0"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }

@@ -74,7 +74,7 @@ def generate_launch_description():
                     {'base_frame_id': 'base_link'},
                     {'odom_frame_id', 'odom'},
                     {'init_pose_from_topic': ''},
-                    {'freq': 20.0},
+                    {'freq': 30.0},
                     {'verbose': True},
                     {
                         'laser_scan_topic': '/laser_scan_filtered',
@@ -104,29 +104,29 @@ def generate_launch_description():
                     'slam_params_file': str(
                         get_package_share_path('nanodesu_utils') / 'params' / 'slam_toolbox.yaml'
                     ),
-                    'use_sim_time': 'false', 
+                    'use_sim_time': 'false',
                 }.items(),
             ),
-            TimerAction(
-                period=10.0,
-                actions=[
-                    IncludeLaunchDescription(
-                        PythonLaunchDescriptionSource(
-                            str(
-                                get_package_share_path('nav2_bringup')
-                                / 'launch'
-                                / 'navigation_launch.py'
-                            )
-                        ),
-                        launch_arguments={
-                            'params_file': str(
-                                get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
-                            ),
-                            'use_sim_time': 'false',
-                        }.items(),
-                    ),
-                ],
-            ),
+            # TimerAction(
+            #     period=10.0,
+            #     actions=[
+            #         IncludeLaunchDescription(
+            #             PythonLaunchDescriptionSource(
+            #                 str(
+            #                     get_package_share_path('nav2_bringup')
+            #                     / 'launch'
+            #                     / 'navigation_launch.py'
+            #                 )
+            #             ),
+            #             launch_arguments={
+            #                 'params_file': str(
+            #                     get_package_share_path('nanodesu_utils') / 'params' / 'nav2.yaml'
+            #                 ),
+            #                 'use_sim_time': 'false',
+            #             }.items(),
+            #         ),
+            #     ],
+            # ),
             # Node(
             #     package='odom_to_tf_ros2',
             #     executable='odom_to_tf',

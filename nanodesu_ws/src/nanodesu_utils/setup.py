@@ -18,6 +18,7 @@ setup(
                 'launch/driver.launch.py',
                 'launch/mapping_nav.launch.py',
                 'launch/nav.launch.py',
+                'launch/keepout.launch.py',
             ],
         ),
         (
@@ -27,6 +28,7 @@ setup(
                 'params/slam_toolbox.yaml',
                 'params/odom_ekf.yaml',
                 'params/nav2.yaml',
+                'params/keepout.yaml',
             ],
         ),
         ('share/' + package_name + '/rviz', ['rviz/simulation.rviz', 'rviz/inspect.rviz']),
@@ -44,6 +46,7 @@ setup(
             'teleop = nanodesu_utils.teleop:main',
             'fuck_slam_toolbox = nanodesu_utils.fuck_slam_toolbox:main',
             'correct_imu = nanodesu_utils.correct_imu:main',
+            'robot_pose_publisher = nanodesu_utils.robot_pose_publisher:main',
         ],
     },
 )
