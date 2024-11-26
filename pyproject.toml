@@ -14,4 +14,4 @@ quote-style = "single"
 docstring-code-format = true
 
 [tool.uv.workspace]
-members = ["nanodesu_ws/src/nanodesu_test_py", "nanodesu_ws/src/nanodesu_utils"]
+members = ["nanodesu_ws/src/nanodesu_utils"]

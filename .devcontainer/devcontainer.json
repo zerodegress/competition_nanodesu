@@ -7,7 +7,12 @@
     "runArgs": [
         "--network=host",
         "--env=DISPLAY=${localEnv:DISPLAY}",
-        "--env=WAYLAND_DISPLAY=${localEnv:WAYLAND_DISPLAY}"
+        "--env=WAYLAND_DISPLAY=${localEnv:WAYLAND_DISPLAY}",
+        "--publish=2333:2333"
+    ],
+    "mounts": [
+        "source=${localWorkspaceFolder}/.cargo/git,target=/usr/local/cargo/git,type=bind,consistency=cached",
+        "source=${localWorkspaceFolder}/.cargo/registry,target=/usr/local/cargo/registry,type=bind,consistency=cached"
     ],
     "customizations": {
         "vscode": {
@@ -23,7 +28,8 @@
                 "charliermarsh.ruff",
                 "EditorConfig.EditorConfig",
                 "smilerobotics.urdf",
-                "sumneko.lua"
+                "sumneko.lua",
+                "dotenv.dotenv-vscode"
             ]
         }
     }
