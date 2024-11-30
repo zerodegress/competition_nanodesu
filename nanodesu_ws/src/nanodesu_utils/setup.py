@@ -30,6 +30,8 @@ setup(
                 'params/odom_ekf.yaml',
                 'params/nav2.yaml',
                 'params/keepout.yaml',
+                'params/master.yaml',
+                'params/navigation_server.yaml',
             ],
         ),
         ('share/' + package_name + '/rviz', ['rviz/simulation.rviz', 'rviz/inspect.rviz']),
