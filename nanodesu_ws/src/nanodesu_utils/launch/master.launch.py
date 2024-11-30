@@ -227,13 +227,18 @@ def generate_launch_description():
                     )
                 )
             ),
-            Node(
-                condition=IfCondition(EqualsSubstitution(run_master, 'true')),
-                package='nanoesu_rust',
-                executable='master',
-                output='screen',
-                parameters=[
-                    str(get_package_share_path('nanodesu_utils') / 'params' / 'master.yaml')
+            TimerAction(
+                period=10.0,
+                actions=[
+                    Node(
+                        condition=IfCondition(EqualsSubstitution(run_master, 'true')),
+                        package='nanoesu_rust',
+                        executable='master',
+                        output='screen',
+                        parameters=[
+                            str(get_package_share_path('nanodesu_utils') / 'params' / 'master.yaml')
+                        ],
+                    ),
                 ],
             ),
         ]
