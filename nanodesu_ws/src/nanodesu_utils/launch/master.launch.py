@@ -232,7 +232,7 @@ def generate_launch_description():
                 actions=[
                     Node(
                         condition=IfCondition(EqualsSubstitution(run_master, 'true')),
-                        package='nanoesu_rust',
+                        package='nanodesu_rust',
                         executable='master',
                         output='screen',
                         parameters=[
