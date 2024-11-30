@@ -8,7 +8,7 @@ ekf_filter_node:
 
     # 滤波器输出位置估计的频率，单位为Hz。请注意，过滤器在从其中一个输入接收到至少一条消息之前不会开始计算。
     # 然后，无论是否接收到更多的测量值，它都将以此处指定的频率连续运行。如果未指定，则默认为30。
-    frequency: 30.0
+    frequency: 20.0
 
     # The period, in seconds, after which we consider a sensor to have timed out. In this event, we carry out a predict
     # cycle on the EKF without correcting it. This parameter can be thought of as the minimum frequency with which the
@@ -48,7 +48,7 @@ ekf_filter_node:
     # unhappy with any settings or data.
 
     #如果遇到问题，请尝试将其设置为true，然后echo the /diagnostics_agg主题，查看节点是否对任何设置或数据不满意
-    print_diagnostics: true
+    print_diagnostics: false
 
     # Debug settings. Not for the faint of heart. Outputs a ludicrous amount of information to the file specified by
     # debug_out_file. I hope you like matrices! Please note that setting this to true will have strongly deleterious

@@ -1,0 +1,28 @@
+nanodesu_master:
+  ros__parameters:
+    home:
+      x: 0.0
+      y: 0.0
+    crowds_x: 
+      - 2.4
+      - 1.64
+    building_y:
+      - 1.81
+      - 2.0
+      - 2.86
+    plate_y:
+      - 3.45
+      - 2.7
+      - 1.95
+    bicycle_y:
+      - 1.45
+      - 0.78
+    grid:
+      x:
+        - 0.5
+        - 1.64
+        - 3.30
+      y:
+        - 0.0
+        - 1.10
+        - 3.40
