@@ -12,4 +12,4 @@ podman run -it --rm \
     --volume="$(pwd):/nanodesu" \
     --env=DISPLAY=$DISPLAY \
     nanodesu-dev:latest \
-    "$@"
+    "source /nanodesu/install/setup.bash;$@"
