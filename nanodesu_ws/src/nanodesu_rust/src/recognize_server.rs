@@ -8,6 +8,7 @@ use url::Url;
 #[derive(Deserialize)]
 struct RecognizeCrowdsRes {
     pub status: String,
+    #[allow(dead_code)]
     pub msg: Option<String>,
     pub data: Option<RecognizeCrowdsResData>,
 }
@@ -21,6 +22,7 @@ struct RecognizeCrowdsResData {
 #[derive(Deserialize)]
 struct RecognizeFireRes {
     pub status: String,
+    #[allow(dead_code)]
     pub msg: Option<String>,
     pub data: Option<RecognizeFireResData>,
 }
@@ -34,6 +36,7 @@ struct RecognizeFireResData {
 #[derive(Deserialize)]
 struct RecognizePlateRes {
     pub status: String,
+    #[allow(dead_code)]
     pub msg: Option<String>,
     pub data: Option<RecognizePlateResData>,
 }
@@ -41,6 +44,7 @@ struct RecognizePlateRes {
 #[derive(Deserialize, Default)]
 struct RecognizePlateResData {
     #[serde(rename = "box")]
+    #[allow(dead_code)]
     pub box_: Vec<(f32, f32)>,
     pub text: String,
     pub confidence: f32,
@@ -49,6 +53,7 @@ struct RecognizePlateResData {
 #[derive(Deserialize)]
 struct RecognizeBicycleRes {
     pub status: String,
+    #[allow(dead_code)]
     pub msg: Option<String>,
     pub data: Option<RecognizeBicycleResData>,
 }
@@ -65,9 +70,15 @@ async fn main() -> anyhow::Result<()> {
     let ctx = r2r::Context::create()?;
     let mut node = r2r::Node::create(ctx, "recognize_server", "nanodesu_recognize")?;
 
-    let base_url = Url::parse("http://localhost:2333").unwrap();
+    let base_url = node
+        .get_parameter::<String>("base_url")
+        .unwrap_or("http://localhost:2333".to_string());
+
+    let base_url = Url::parse(&base_url).unwrap();
 
     tokio::spawn({
+        let logger = node.logger().to_owned();
+
         let req_client = reqwest::Client::new();
 
         let plate_url = base_url
@@ -82,7 +93,7 @@ async fn main() -> anyhow::Result<()> {
         let bicycle_url = base_url
             .join("bit/recognize/bicycle")
             .expect("bicycle url error!");
-        let traffic_light_url = base_url
+        let _traffic_light_url = base_url
             .join("bit/recognize/traffic")
             .expect("traffic_light url error!");
 
@@ -104,7 +115,7 @@ async fn main() -> anyhow::Result<()> {
                 QosProfile::default(),
             )?;
 
-        let mut _recognize_traffic_light_srv = node
+        let mut recognize_traffic_light_srv = node
             .create_service::<nanodesu_msgs::srv::RecognizeTrafficLight::Service>(
             "/nanodesu_recognize/traffic_light",
             QosProfile::default(),
@@ -142,15 +153,28 @@ async fn main() -> anyhow::Result<()> {
                     Some(req) = recognize_bicycle_srv.next() => {
                         RecognizeReq::Bicycle(req)
                     }
+                    Some(req) = recognize_traffic_light_srv.next() => {
+                        RecognizeReq::TrafficLight(req)
+                    }
                     else => {
+                        println!("closed");
                         RecognizeReq::Closed
                     }
                 };
+                println!("req recv");
                 match req {
                     RecognizeReq::Plate(req) => {
                         match req_client.get(plate_url.clone()).send().await {
-                            Err(_err) => {
-                                // TODO
+                            Err(err) => {
+                                r2r::log_error!(&logger, "recognizing failed: {}", err);
+                                if let Err(_err) =
+                                    req.respond(nanodesu_msgs::srv::RecognizePlate::Response {
+                                        status: "Failed".to_string(),
+                                        ..Default::default()
+                                    })
+                                {
+                                    // TODO
+                                }
                             }
                             Ok(res) => {
                                 let res: RecognizePlateRes = serde_json::from_str(
@@ -172,8 +196,16 @@ async fn main() -> anyhow::Result<()> {
                     }
                     RecognizeReq::Fire(req) => {
                         match req_client.get(fire_url.clone()).send().await {
-                            Err(_err) => {
-                                // TODO
+                            Err(err) => {
+                                r2r::log_error!(&logger, "recognizing failed: {}", err);
+                                if let Err(_err) =
+                                    req.respond(nanodesu_msgs::srv::RecognizeFire::Response {
+                                        status: "Failed".to_string(),
+                                        ..Default::default()
+                                    })
+                                {
+                                    // TODO
+                                }
                             }
                             Ok(res) => {
                                 let res: RecognizeFireRes = serde_json::from_str(
@@ -194,9 +226,18 @@ async fn main() -> anyhow::Result<()> {
                         }
                     }
                     RecognizeReq::Crowds(req) => {
+                        println!("recognizing crowds");
                         match req_client.get(crowds_url.clone()).send().await {
-                            Err(_err) => {
-                                // TODO
+                            Err(err) => {
+                                r2r::log_error!(&logger, "recognizing failed: {}", err);
+                                if let Err(_err) =
+                                    req.respond(nanodesu_msgs::srv::RecognizeCrowds::Response {
+                                        status: "Failed".to_string(),
+                                        ..Default::default()
+                                    })
+                                {
+                                    // TODO
+                                }
                             }
                             Ok(res) => {
                                 let res: RecognizeCrowdsRes = serde_json::from_str(
@@ -217,12 +258,49 @@ async fn main() -> anyhow::Result<()> {
                         }
                     }
                     RecognizeReq::TrafficLight(req) => {
-                        todo!()
+                        match req_client
+                            .get(
+                                base_url
+                                    .join("/yolo/predict/traffic_light")
+                                    .expect("traffic_light_url failed"),
+                            )
+                            .send()
+                            .await
+                        {
+                            Err(_err) => {
+                                // TODO
+                            }
+                            Ok(res) => {
+                                let value: serde_json::Value = serde_json::from_str(
+                                    res.text().await.expect("text decode failed").as_str(),
+                                )
+                                .expect("text decode failed");
+                                let is_green = value["data"]
+                                    .as_array()
+                                    .unwrap()
+                                    .iter()
+                                    .map(|x| x.as_object().unwrap()["name"].as_str().unwrap())
+                                    .any(|x| x == "green-light");
+                                req.respond(nanodesu_msgs::srv::RecognizeTrafficLight::Response {
+                                    status: "Success".to_string(),
+                                    light: if is_green { 0 } else { 2 },
+                                })
+                                .expect("failed");
+                            }
+                        }
                     }
                     RecognizeReq::Bicycle(req) => {
                         match req_client.get(bicycle_url.clone()).send().await {
-                            Err(_err) => {
-                                // TODO
+                            Err(err) => {
+                                r2r::log_error!(&logger, "recognizing failed: {}", err);
+                                if let Err(_err) =
+                                    req.respond(nanodesu_msgs::srv::RecognizeBicycle::Response {
+                                        status: "Failed".to_string(),
+                                        ..Default::default()
+                                    })
+                                {
+                                    // TODO
+                                }
                             }
                             Ok(res) => {
                                 let res: RecognizeBicycleRes = serde_json::from_str(

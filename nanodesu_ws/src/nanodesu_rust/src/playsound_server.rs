@@ -9,7 +9,11 @@ async fn main() -> anyhow::Result<()> {
     let ctx = r2r::Context::create()?;
     let mut node = r2r::Node::create(ctx, "playsound_server", "nanodesu_playsound")?;
 
-    let base_url = Url::parse("http://localhost:2333").unwrap();
+    let base_url = node
+        .get_parameter::<String>("base_url")
+        .unwrap_or("http://localhost:2333".to_string());
+
+    let base_url = Url::parse(&base_url).unwrap();
 
     tokio::spawn({
         let client = reqwest::Client::new();
@@ -48,7 +52,7 @@ async fn main() -> anyhow::Result<()> {
         }
     });
 
-    let node_spin = tokio::task::spawn_blocking(move || {
+    let node_spin = tokio::task::spawn_blocking(move || loop {
         node.spin_once(Duration::from_millis(100));
     });
 

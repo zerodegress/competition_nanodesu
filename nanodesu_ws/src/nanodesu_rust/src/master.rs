@@ -6,14 +6,18 @@ use std::{
 };
 
 use futures::FutureExt;
-use nalgebra::{Isometry2, Vector2};
+use nalgebra::Vector2;
 use r2r::{geometry_msgs, nanodesu_msgs, QosProfile};
-use regex::Regex;
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct Params {
-    home_pose: Isometry2<f64>,
-    script: Vec<String>,
+    home: Vector2<f64>,
+    crowds_x: [f64; 2],
+    building_y: [f64; 3],
+    plate_y: [f64; 3],
+    bicycle_y: [f64; 2],
+    grid_x: [f64; 3],
+    grid_y: [f64; 3],
 }
 
 struct NavClient {
@@ -28,7 +32,7 @@ impl NavClient {
         Ok(Self { client: nav_client })
     }
 
-    pub async fn forward(
+    pub async fn forward_with_handle(
         &self,
         x: f64,
         y: f64,
@@ -53,7 +57,15 @@ impl NavClient {
         Ok((handle, result))
     }
 
-    pub async fn spin(
+    pub async fn forward(
+        &self,
+        x: f64,
+        y: f64,
+    ) -> anyhow::Result<(r2r::GoalStatus, nanodesu_msgs::action::Navigation::Result)> {
+        self.forward_with_handle(x, y).await?.1.await
+    }
+
+    pub async fn spin_with_handle(
         &self,
         theta: f64,
     ) -> anyhow::Result<(
@@ -62,18 +74,50 @@ impl NavClient {
             Output = anyhow::Result<(r2r::GoalStatus, nanodesu_msgs::action::Navigation::Result)>,
         >,
     )> {
-        let (handle, result, _) = self
-            .client
-            .send_goal_request(nanodesu_msgs::action::Navigation::Goal {
-                pose: geometry_msgs::msg::Pose2D {
-                    theta,
-                    ..Default::default()
-                },
-                type_: 1,
-            })?
-            .await?;
+        let (handle, result, _) = loop {
+            tokio::select! {
+                x = self.client
+                .send_goal_request(nanodesu_msgs::action::Navigation::Goal {
+                    pose: geometry_msgs::msg::Pose2D {
+                        theta,
+                        ..Default::default()
+                    },
+                    type_: 1,
+                })? => { break x },
+                _ = tokio::time::sleep(Duration::from_millis(1000)) => {}
+            };
+        }?;
         let result = result.then(|x| async move { x.map_err(anyhow::Error::from) });
         Ok((handle, result))
+    }
+
+    pub async fn spin(
+        &self,
+        theta: f64,
+    ) -> anyhow::Result<(r2r::GoalStatus, nanodesu_msgs::action::Navigation::Result)> {
+        self.spin_with_handle(theta).await?.1.await
+    }
+}
+
+struct PlaySoundClient {
+    client: r2r::Client<nanodesu_msgs::srv::PlayTTS::Service>,
+}
+
+impl PlaySoundClient {
+    pub fn new(node: &mut r2r::Node) -> anyhow::Result<Self> {
+        Ok(Self {
+            client: node.create_client("/nanodesu_playsound/play_tts", QosProfile::default())?,
+        })
+    }
+
+    pub async fn play_tts(&self, text: &str) -> anyhow::Result<()> {
+        println!("{}", text);
+        self.client
+            .request(&nanodesu_msgs::srv::PlayTTS::Request {
+                text: text.to_string(),
+            })?
+            .await?;
+        Ok(())
     }
 }
 
@@ -153,140 +197,299 @@ async fn main() -> anyhow::Result<()> {
     let mut node = r2r::Node::create(ctx, "nanodesu_master", "")?;
 
     let params = Arc::new(Mutex::new({
-        let mut params = Params::default();
-        // let home_pose_x = node
-        //     .get_parameter::<f64>("home_pose.x")
-        //     .expect("get parameter failed");
-        // let home_pose_y = node
-        //     .get_parameter::<f64>("home_pose.y")
-        //     .expect("get parameter failed");
-        // let home_pose_a = node
-        //     .get_parameter::<f64>("home_pose.a")
-        //     .expect("get parameter failed");
-        // params.home_pose = Isometry2::new(Vector2::new(home_pose_x, home_pose_y), home_pose_a);
-        // let script = node
-        //     .get_parameter::<Vec<String>>("script")
-        //     .expect("get parameter failed");
-        // params.script = script;
-        params
+        Params {
+            home: Vector2::new(
+                node.get_parameter::<f64>("home.x").unwrap_or(0.),
+                node.get_parameter::<f64>("home.y").unwrap_or(0.),
+            ),
+            crowds_x: node
+                .get_parameter::<Vec<f64>>("crowds_x")
+                .unwrap_or(vec![2.4, 1.69])[..2]
+                .try_into()
+                .expect("failed"),
+            building_y: node
+                .get_parameter::<Vec<f64>>("building_y")
+                .unwrap_or(vec![1.86, 2., 2.86])[..3]
+                .try_into()
+                .expect("failed"),
+            plate_y: node
+                .get_parameter::<Vec<f64>>("plate_y")
+                .unwrap_or(vec![3.45, 2.7, 2.])[..3]
+                .try_into()
+                .expect("failed"),
+            bicycle_y: node
+                .get_parameter::<Vec<f64>>("bicycle_y")
+                .unwrap_or(vec![1.45, 0.78])[..2]
+                .try_into()
+                .expect("failed"),
+            grid_x: node
+                .get_parameter::<Vec<f64>>("grid.x")
+                .unwrap_or(vec![0.5, 1.69, 3.15])[..3]
+                .try_into()
+                .expect("failed"),
+            grid_y: node
+                .get_parameter::<Vec<f64>>("grid.y")
+                .unwrap_or(vec![0.0, 1.15, 3.45])[..3]
+                .try_into()
+                .expect("failed"),
+        }
     }));
 
     let nav_client = NavClient::new(&mut node)?;
     let recognize_client = RecognizeClient::new(&mut node)?;
+    let playsound_client = PlaySoundClient::new(&mut node)?;
 
     tokio::spawn(async move {
+        let params = params.lock().expect("lock failed").clone();
+        nav_client.spin(0.).await.expect("failed");
         nav_client
-            .spin(0.)
-            .await
-            .expect("failed")
-            .1
-            .await
-            .expect("failed");
-        nav_client
-            .forward(0.78, 0.)
-            .await
-            .expect("failed")
-            .1
+            .forward(0.78, params.grid_y[0])
             .await
             .expect("failed");
         // light 1
+        // 红绿灯还没好
+        loop {
+            if recognize_client
+                .recognize_traffic_light()
+                .await
+                .expect("failed")
+                .light
+                == 0
+            {
+                break;
+            }
+        }
+        nav_client.spin(0.).await.expect("failed");
         nav_client
-            .forward(3.25, 0.)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.grid_x[2], params.grid_y[0])
             .await
             .expect("failed");
+        nav_client.spin(PI / 2.).await.expect("failed");
         nav_client
-            .spin(1.57)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.grid_x[2], params.grid_y[1])
             .await
             .expect("failed");
+        {
+            tokio::time::sleep(Duration::from_millis(1000)).await;
+            playsound_client
+                .play_tts("前方是禁止直行指示牌")
+                .await
+                .expect("play failed");
+        }
+        nav_client.spin(PI).await.expect("failed");
         nav_client
-            .forward(3.25, 1.1)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.crowds_x[0], params.grid_y[1])
             .await
             .expect("failed");
+        // 街区 A、B
+        nav_client.spin(PI / 2.).await.expect("failed");
+        // 街区A
+        let (crowds_total_a, crowds_foreigner_a) = {
+            let res = recognize_client
+                .recognize_crowds()
+                .await
+                .expect("recognize failed");
+            (res.total, res.foreigner)
+        };
+        nav_client.spin(-PI / 2.).await.expect("failed");
+        // 街区B1
+        let (crowds_total_b, crowds_foreigner_b) = {
+            let res = recognize_client
+                .recognize_crowds()
+                .await
+                .expect("recognize failed");
+            (res.total, res.foreigner)
+        };
+        nav_client.spin(PI).await.expect("failed");
         nav_client
-            .spin(PI)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.crowds_x[0], params.grid_y[1])
             .await
             .expect("failed");
+        // A、B1检测完成
         nav_client
-            .forward(1.69, 1.1)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.crowds_x[1], params.grid_y[1])
             .await
             .expect("failed");
+        // 街区 B2
+        nav_client.spin(-PI / 2.).await.expect("failed");
+        {
+            let res = recognize_client
+                .recognize_crowds()
+                .await
+                .expect("recognize failed");
+            let crowds_total_b = crowds_total_b + res.total;
+            let crowds_foreigner_b = crowds_foreigner_b + res.foreigner;
+            let total = crowds_total_a + crowds_total_b;
+            playsound_client
+                .play_tts(format!("社区内共有{total}人，其中A街人数{crowds_total_a}人，B街人数{crowds_total_b}人，发现{crowds_foreigner_a}名非社区人员在A街，{crowds_foreigner_b}名非社区人员在B街，图片已保存").as_str())
+                .await
+                .expect("play failed");
+        }
+        // 街区 B2 检测完成
+        nav_client.spin(PI / 2.).await.expect("failed");
         nav_client
-            .spin(1.57)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.grid_x[1], params.building_y[0])
             .await
             .expect("failed");
-        nav_client
-            .forward(1.69, 1.86)
-            .await
-            .expect("failed")
-            .1
-            .await
-            .expect("failed");
+
+        // 楼1
+        nav_client.spin(PI).await.expect("failed");
+        {
+            let res = recognize_client
+                .recognize_fire()
+                .await
+                .expect("recognize failed");
+            playsound_client
+                .play_tts(format!("{}发现火灾{}个", res.building_name, res.fire_count).as_str())
+                .await
+                .expect("play failed");
+        }
+        nav_client.spin(PI / 2.).await.expect("failed");
+        // 楼1检测完成
         // light 2
+        // 红绿灯还没好
+        loop {
+            if recognize_client
+                .recognize_traffic_light()
+                .await
+                .expect("failed")
+                .light
+                == 0
+            {
+                break;
+            }
+        }
         nav_client
-            .forward(1.69, 3.45)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.grid_x[1], params.building_y[2])
             .await
             .expect("failed");
+        // 垃圾桶，楼3
+        nav_client.spin(PI).await.expect("failed");
+        {
+            let res = recognize_client
+                .recognize_fire()
+                .await
+                .expect("recognize failed");
+            playsound_client
+                .play_tts(format!("{}发现火灾{}个", res.building_name, res.fire_count).as_str())
+                .await
+                .expect("play failed");
+        }
+        nav_client.spin(0.).await.expect("failed");
+        nav_client.spin(PI / 2.).await.expect("failed");
+        // TODO
+        // 垃圾桶，楼3检测完成
         nav_client
-            .spin(PI)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.grid_x[1], params.grid_y[2])
             .await
             .expect("failed");
+        nav_client.spin(PI).await.expect("failed");
         nav_client
-            .forward(0.5, 3.45)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.grid_x[0], params.grid_y[2])
             .await
             .expect("failed");
+        nav_client.spin(PI).await.expect("failed");
+        // 车牌1
+        {
+            let res = recognize_client
+                .recognize_plate()
+                .await
+                .expect("recognize failed");
+            playsound_client
+                .play_tts(format!("1号停车场车牌：{}", res.text).as_str())
+                .await
+                .expect("play failed");
+        }
+        // 车牌1检测完成
+        nav_client.spin(-PI / 2.).await.expect("failed");
         nav_client
-            .spin(-1.57)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.grid_x[0], params.plate_y[1])
             .await
             .expect("failed");
+        nav_client.spin(PI).await.expect("failed");
+        // 车牌2
+        {
+            let res = recognize_client
+                .recognize_plate()
+                .await
+                .expect("recognize failed");
+            playsound_client
+                .play_tts(format!("2号停车场车牌：{}", res.text).as_str())
+                .await
+                .expect("play failed");
+        }
+        // 车牌2检测完成
+        nav_client.spin(-PI / 2.).await.expect("failed");
         nav_client
-            .forward(0.5, 0.)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.grid_x[0], params.plate_y[2])
             .await
             .expect("failed");
+        // 车牌3，楼2
+        nav_client.spin(PI).await.expect("failed");
+        {
+            let res = recognize_client
+                .recognize_plate()
+                .await
+                .expect("recognize failed");
+            playsound_client
+                .play_tts(format!("3号停车场车牌：{}", res.text).as_str())
+                .await
+                .expect("play failed");
+        }
+        nav_client.spin(0.).await.expect("failed");
+        {
+            let res = recognize_client
+                .recognize_fire()
+                .await
+                .expect("recognize failed");
+            playsound_client
+                .play_tts(format!("{}发现火灾{}个", res.building_name, res.fire_count).as_str())
+                .await
+                .expect("play failed");
+        }
+        nav_client.spin(-PI / 2.).await.expect("failed");
+        // 车牌3，楼2检测完成
         nav_client
-            .spin(0.)
-            .await
-            .expect("failed")
-            .1
+            .forward(params.grid_x[0], params.bicycle_y[0])
             .await
             .expect("failed");
+        nav_client.spin(PI).await.expect("failed");
+        // 电动车1
+        let (bicycle_stand_up, bicycle_fall_over) = {
+            let res = recognize_client
+                .recognize_bicycle()
+                .await
+                .expect("recognize failed");
+            (res.stand_up, res.fall_over)
+        };
+        // 电动车1检测完成
+        nav_client.spin(-PI / 2.).await.expect("failed");
         nav_client
-            .forward(0., 0.)
+            .forward(params.grid_x[0], params.bicycle_y[1])
             .await
-            .expect("failed")
-            .1
+            .expect("failed");
+        nav_client.spin(PI).await.expect("failed");
+        // 电动车2
+        {
+            let res = recognize_client
+                .recognize_bicycle()
+                .await
+                .expect("recognize failed");
+            let stand_up = res.stand_up + bicycle_stand_up;
+            playsound_client
+                .play_tts(format!("电动车正常{}辆，倒伏{}辆", stand_up, 10 - stand_up).as_str())
+                .await
+                .expect("play failed");
+        }
+        // 电动车2检测完成
+        nav_client.spin(-PI / 2.).await.expect("failed");
+        nav_client
+            .forward(params.grid_x[0], params.grid_y[0])
+            .await
+            .expect("failed");
+        nav_client.spin(0.).await.expect("failed");
+        nav_client
+            .forward(params.home.x, params.home.y)
             .await
             .expect("failed");
         println!("completed")

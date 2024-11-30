@@ -30,11 +30,21 @@ def generate_launch_description():
         default_value='false',
         description='use inspect',
     )
+    api_base_url_declare = DeclareLaunchArgument(
+        name='api_base_url',
+        default_value='http://localhost:2333',
+        description='api server base url',
+    )
+    run_master = DeclareLaunchArgument(
+        name='run_master', default_value='false', description='run master immediately'
+    )
 
     map = LaunchConfiguration('map')
     enable_simulation = LaunchConfiguration('enable_simulation')
     enable_driver = LaunchConfiguration('enable_driver')
     inspect = LaunchConfiguration('inspect')
+    api_base_url = LaunchConfiguration('api_base_url')
+    run_master = LaunchConfiguration('run_master')
 
     return LaunchDescription(
         [
@@ -42,6 +52,7 @@ def generate_launch_description():
             enable_simulation_declare,
             enable_driver_declare,
             inspect_declare,
+            api_base_url_declare,
             Node(
                 condition=IfCondition(EqualsSubstitution(inspect, 'true')),
                 package='rviz2',
@@ -112,7 +123,7 @@ def generate_launch_description():
                                 'angle_max': pi,  # 2 * pi
                                 'angle_increment': 2.0 * pi / 360.0,  # M_PI/360.0
                                 'scan_time': 0.0,
-                                'range_min': 0.0,
+                                'range_min': 0.3,
                                 'range_max': 200.0,
                                 'use_inf': True,
                                 'inf_epsilon': 1.0,
@@ -199,11 +210,13 @@ def generate_launch_description():
                 package='nanodesu_rust',
                 executable='recognize_server',
                 output='screen',
+                parameters=[{'base_url': api_base_url}],
             ),
             Node(
                 package='nanodesu_rust',
                 executable='playsound_server',
                 output='screen',
+                parameters=[{'base_url': api_base_url}],
             ),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
@@ -213,6 +226,15 @@ def generate_launch_description():
                         / 'robot_model.launch.py'
                     )
                 )
+            ),
+            Node(
+                condition=IfCondition(EqualsSubstitution(run_master, 'true')),
+                package='nanoesu_rust',
+                executable='master',
+                output='screen',
+                parameters=[
+                    str(get_package_share_path('nanodesu_utils') / 'params' / 'master.yaml')
+                ],
             ),
         ]
     )
