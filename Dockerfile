@@ -1,4 +1,4 @@
-ARG DOCKER_REGISTRY=dockerpull.com
+ARG DOCKER_REGISTRY=docker.io
 ARG DEBIAN_FRONTEND=noninteractive
 ARG GITHUB_MIRROR=github.hscsec.cn
 ARG GITHUB_USER_CONTENT_MIRROR=raw.staticdn.net
