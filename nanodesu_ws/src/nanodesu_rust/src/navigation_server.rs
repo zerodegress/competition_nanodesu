@@ -268,6 +268,10 @@ async fn main() -> anyhow::Result<()> {
             "/cmd_vel",
             QosProfile::default(),
         )?;
+        let mut ext_stop_sub = node.subscribe::<r2r::std_msgs::msg::Empty>(
+            "/nanodesu_navigation/stop",
+            QosProfile::default(),
+        )?;
         let params = params.clone().read().expect("read failed").clone();
         let mut nav = NavigationServer::new(
             &mut node,
@@ -284,6 +288,7 @@ async fn main() -> anyhow::Result<()> {
         enum GoalState {
             GoalReached,
             GoalCanceled(r2r::ActionServerCancelRequest),
+            ExternalStop,
         }
         async move {
             println!("waiting for requests");
@@ -303,6 +308,9 @@ async fn main() -> anyhow::Result<()> {
                                     Some(req) = cancel.next() => {
                                         GoalState::GoalCanceled(req)
                                     }
+                                    _ = ext_stop_sub.next() => {
+                                        GoalState::ExternalStop
+                                    }
                                 }
                             }
                             1 => {
@@ -313,6 +321,9 @@ async fn main() -> anyhow::Result<()> {
                                     Some(req) = cancel.next() => {
                                         GoalState::GoalCanceled(req)
                                     }
+                                    _ = ext_stop_sub.next() => {
+                                        GoalState::ExternalStop
+                                    }
                                 }
                             }
                             2 => {
@@ -322,6 +333,9 @@ async fn main() -> anyhow::Result<()> {
                                     },
                                     Some(req) = cancel.next() => {
                                         GoalState::GoalCanceled(req)
+                                    }
+                                    _ = ext_stop_sub.next() => {
+                                        GoalState::ExternalStop
                                     }
                                 }
                             }
@@ -338,6 +352,14 @@ async fn main() -> anyhow::Result<()> {
                             GoalState::GoalCanceled(req) => {
                                 nav.stop().await;
                                 req.accept();
+                            }
+                            GoalState::ExternalStop => {
+                                nav.stop().await;
+                                goal.abort(nanodesu_msgs::action::Navigation::Result {
+                                    error_code: 1,
+                                })
+                                .expect("send abort failed");
+                                break;
                             }
                         }
                     }

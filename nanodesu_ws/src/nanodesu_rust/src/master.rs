@@ -18,6 +18,7 @@ struct Params {
     bicycle_y: [f64; 2],
     grid_x: [f64; 3],
     grid_y: [f64; 3],
+    light1_x: f64,
 }
 
 struct NavClient {
@@ -232,6 +233,7 @@ async fn main() -> anyhow::Result<()> {
                 .unwrap_or(vec![0.0, 1.15, 3.45])[..3]
                 .try_into()
                 .expect("failed"),
+            light1_x: node.get_parameter::<f64>("light1_x").unwrap_or(0.78),
         }
     }));
 
@@ -243,7 +245,7 @@ async fn main() -> anyhow::Result<()> {
         let params = params.lock().expect("lock failed").clone();
         nav_client.spin(0.).await.expect("failed");
         nav_client
-            .forward(0.78, params.grid_y[0])
+            .forward(params.light1_x, params.grid_y[0])
             .await
             .expect("failed");
         // light 1
