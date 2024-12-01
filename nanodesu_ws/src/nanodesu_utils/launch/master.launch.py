@@ -35,7 +35,7 @@ def generate_launch_description():
         default_value='http://localhost:2333',
         description='api server base url',
     )
-    run_master = DeclareLaunchArgument(
+    run_master_declare = DeclareLaunchArgument(
         name='run_master', default_value='false', description='run master immediately'
     )
 
@@ -53,6 +53,7 @@ def generate_launch_description():
             enable_driver_declare,
             inspect_declare,
             api_base_url_declare,
+            run_master_declare,
             Node(
                 condition=IfCondition(EqualsSubstitution(inspect, 'true')),
                 package='rviz2',
