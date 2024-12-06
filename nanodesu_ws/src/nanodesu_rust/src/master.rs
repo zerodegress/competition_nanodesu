@@ -395,18 +395,26 @@ async fn main() -> anyhow::Result<()> {
                 .recognize_recyclebin()
                 .await
                 .expect("recognize failed");
+            let text_to_tts = format!(
+                "{}垃圾桶状态为{}，{}垃圾桶状态为{}，{}垃圾桶状态为{}，{}垃圾桶状态为{}",
+                "可回收", res.blue, "其他", res.gray, "有害", res.red, "厨余", res.green
+            );
+            playsound_client
+                .play_tts(text_to_tts.as_str())
+                .await
+                .expect("play failed");
             // 可回收/其他/有害/厨余
-            impl PlaySoundClient {
-                async fn play_recyclebin(&self, recyclebin: &str, state: bool) {
-                    self.play_tts(format!("{}垃圾桶状态为{}", recyclebin, state).as_str())
-                        .await
-                        .expect("play failed");
-                }
-            }
-            playsound_client.play_recyclebin("可回收", res.blue).await;
-            playsound_client.play_recyclebin("其他", res.gray).await;
-            playsound_client.play_recyclebin("有害", res.red).await;
-            playsound_client.play_recyclebin("厨余", res.green).await;
+            // impl PlaySoundClient {
+            //     async fn play_recyclebin(&self, recyclebin: &str, state: bool) {
+            //         self.play_tts(format!("{}垃圾桶状态为{}", recyclebin, state).as_str())
+            //             .await
+            //             .expect("play failed");
+            //     }
+            // }
+            // playsound_client.play_recyclebin("可回收", res.blue).await;
+            // playsound_client.play_recyclebin("其他", res.gray).await;
+            // playsound_client.play_recyclebin("有害", res.red).await;
+            // playsound_client.play_recyclebin("厨余", res.green).await;
         }
         nav_client.spin(PI / 2.).await.expect("failed");
         // TODO
