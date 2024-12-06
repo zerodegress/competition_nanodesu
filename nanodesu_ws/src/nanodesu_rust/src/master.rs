@@ -494,6 +494,7 @@ async fn main() -> anyhow::Result<()> {
             .forward(params.home.x, params.home.y)
             .await
             .expect("failed");
+        nav_client.spin(0.).await.expect("failed");
         println!("completed")
     });
 
