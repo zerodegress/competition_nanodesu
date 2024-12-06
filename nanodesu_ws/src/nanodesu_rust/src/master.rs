@@ -395,9 +395,23 @@ async fn main() -> anyhow::Result<()> {
                 .recognize_recyclebin()
                 .await
                 .expect("recognize failed");
+            fn bool_to_text(b: bool) -> &'static str {
+                if b {
+                    "打开"
+                } else {
+                    "闭合"
+                }
+            }
             let text_to_tts = format!(
                 "{}垃圾桶状态为{}，{}垃圾桶状态为{}，{}垃圾桶状态为{}，{}垃圾桶状态为{}",
-                "可回收", res.blue, "其他", res.gray, "有害", res.red, "厨余", res.green
+                "可回收",
+                bool_to_text(res.blue),
+                "其他",
+                bool_to_text(res.gray),
+                "有害",
+                bool_to_text(res.red),
+                "厨余",
+                bool_to_text(res.green)
             );
             playsound_client
                 .play_tts(text_to_tts.as_str())
