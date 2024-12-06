@@ -17,5 +17,8 @@ python3 app/main.py
 ```bash
 cd nanodesu
 ./scripts/nanodesu_run_dev.sh bash -c "source /nanodesu/nanodesu_ws/install/setup.bash; ros2 launch nanodesu_utils master.launch.py map:=/nanodesu/maps/ground2.mod1.yaml run_master:=true"
+# 其余可选参数：
+# master_params_file: 主节点参数文件，参考nanodesu_ws/src/nanodesu_utils/params/master.yaml
+# nav_params_file: 导航节点参数文件，参考nanodesu_ws/src/nanodesu_utils/params/navigation_server.yaml
 ```
 该程序为主程序，运行一次后即停止
