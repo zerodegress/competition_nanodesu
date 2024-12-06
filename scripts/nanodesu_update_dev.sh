@@ -16,4 +16,4 @@ podman run -it --rm \
     --volume="$(pwd)/.cargo/registry:/usr/local/cargo/registry" \
     --volume="$(pwd)/.cargo/git:/usr/local/cargo/git" \
     nanodesu-dev:latest \
-    bash -c "cd /nanodesu/nanodesu_ws && colcon build --event-handlers console_direct+;"
+    bash -c "source /nanodesu/nanodesu_ws/install/setup.bash;cd /nanodesu/nanodesu_ws && colcon build --event-handlers console_direct+;"
