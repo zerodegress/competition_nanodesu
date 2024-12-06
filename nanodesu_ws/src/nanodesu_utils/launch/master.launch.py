@@ -38,6 +38,12 @@ def generate_launch_description():
     run_master_declare = DeclareLaunchArgument(
         name='run_master', default_value='false', description='run master immediately'
     )
+    nav_params_file_declare = DeclareLaunchArgument(
+        name='nav_params_file', default_value='', description='params_file'
+    )
+    master_params_file_declare = DeclareLaunchArgument(
+        name='master_params_file', default_value='', description='params_file'
+    )
 
     map = LaunchConfiguration('map')
     enable_simulation = LaunchConfiguration('enable_simulation')
@@ -45,6 +51,8 @@ def generate_launch_description():
     inspect = LaunchConfiguration('inspect')
     api_base_url = LaunchConfiguration('api_base_url')
     run_master = LaunchConfiguration('run_master')
+    nav_params_file = LaunchConfiguration('nav_params_file')
+    master_params_file = LaunchConfiguration('master_params_file')
 
     return LaunchDescription(
         [
@@ -54,6 +62,8 @@ def generate_launch_description():
             inspect_declare,
             api_base_url_declare,
             run_master_declare,
+            nav_params_file_declare,
+            master_params_file_declare,
             Node(
                 condition=IfCondition(EqualsSubstitution(inspect, 'true')),
                 package='rviz2',
@@ -206,6 +216,15 @@ def generate_launch_description():
                 package='nanodesu_rust',
                 executable='navigation_server',
                 output='screen',
+                parameters=[
+                    str(
+                        get_package_share_path('nanodesu_utils')
+                        / 'params'
+                        / 'navigation_server.yaml'
+                    )
+                    if nav_params_file == ''
+                    else nav_params_file
+                ],
             ),
             Node(
                 package='nanodesu_rust',
@@ -238,6 +257,8 @@ def generate_launch_description():
                         output='screen',
                         parameters=[
                             str(get_package_share_path('nanodesu_utils') / 'params' / 'master.yaml')
+                            if master_params_file == ''
+                            else master_params_file
                         ],
                     ),
                 ],
