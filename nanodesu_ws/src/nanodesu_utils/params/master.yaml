@@ -1,15 +1,17 @@
 nanodesu_master:
   ros__parameters:
-    home:
+    home:       # 起始点
       x: 0.0
       y: 0.0
-    crowds_x: 
-      - 2.4
-      - 1.64
-    building_y:
+    crowds_x:   # 人群 x 坐标
+      - 2.4     # A + B1
+      - 1.64    # B2
+    
+    building_y: # 建筑 y 坐标
       - 1.81
       - 1.9
       - 2.86
+    # 车牌 y 坐标
     plate_y:
       - 3.45
       - 2.7
@@ -21,9 +23,9 @@ nanodesu_master:
       x:
         - 0.5
         - 1.74
-        - 3.30
+        - 3.25
       y:
         - 0.0
-        - 1.32
+        - 1.27
         - 3.40
     light1_x: 0.78
