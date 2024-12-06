@@ -36,6 +36,7 @@ rosidl_generate_interfaces(nanodesu_msgs
   "srv/RecognizeCrowds.srv"
   "srv/RecognizeFire.srv"
   "srv/RecognizePlate.srv"
+  "srv/RecognizeRecyclebin.srv"
   "action/Navigation.action"
   DEPENDENCIES builtin_interfaces std_msgs geometry_msgs
   )

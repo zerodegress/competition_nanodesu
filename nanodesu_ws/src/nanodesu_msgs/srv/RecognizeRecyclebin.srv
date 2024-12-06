@@ -1,0 +1,6 @@
+---
+string status
+bool red
+bool blue
+bool green
+bool gray

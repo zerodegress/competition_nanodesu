@@ -128,6 +128,7 @@ struct RecognizeClient {
     recognize_fire: r2r::Client<nanodesu_msgs::srv::RecognizeFire::Service>,
     recognize_plate: r2r::Client<nanodesu_msgs::srv::RecognizePlate::Service>,
     recognize_traffic_light: r2r::Client<nanodesu_msgs::srv::RecognizeTrafficLight::Service>,
+    recognize_recyclebin: r2r::Client<nanodesu_msgs::srv::RecognizeRecyclebin::Service>,
 }
 
 impl RecognizeClient {
@@ -143,6 +144,8 @@ impl RecognizeClient {
                 .create_client("/nanodesu_recognize/plate", QosProfile::default())?,
             recognize_traffic_light: node
                 .create_client("/nanodesu_recognize/traffic_light", QosProfile::default())?,
+            recognize_recyclebin: node
+                .create_client("/nanodesu_recognize/recyclebin", QosProfile::default())?,
         })
     }
 
@@ -188,6 +191,15 @@ impl RecognizeClient {
         Ok(self
             .recognize_traffic_light
             .request(&nanodesu_msgs::srv::RecognizeTrafficLight::Request {})?
+            .await?)
+    }
+
+    pub async fn recognize_recyclebin(
+        &self,
+    ) -> anyhow::Result<nanodesu_msgs::srv::RecognizeRecyclebin::Response> {
+        Ok(self
+            .recognize_recyclebin
+            .request(&nanodesu_msgs::srv::RecognizeRecyclebin::Request {})?
             .await?)
     }
 }
@@ -378,6 +390,24 @@ async fn main() -> anyhow::Result<()> {
                 .expect("play failed");
         }
         nav_client.spin(0.).await.expect("failed");
+        {
+            let res = recognize_client
+                .recognize_recyclebin()
+                .await
+                .expect("recognize failed");
+            // 可回收/其他/有害/厨余
+            impl PlaySoundClient {
+                async fn play_recyclebin(&self, recyclebin: &str, state: bool) {
+                    self.play_tts(format!("{}垃圾桶状态为{}", recyclebin, state).as_str())
+                        .await
+                        .expect("play failed");
+                }
+            }
+            playsound_client.play_recyclebin("可回收", res.blue).await;
+            playsound_client.play_recyclebin("其他", res.gray).await;
+            playsound_client.play_recyclebin("有害", res.red).await;
+            playsound_client.play_recyclebin("厨余", res.green).await;
+        }
         nav_client.spin(PI / 2.).await.expect("failed");
         // TODO
         // 垃圾桶，楼3检测完成

@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use futures::StreamExt;
-use r2r::{nanodesu_msgs, QosProfile};
+use r2r::{nanodesu_msgs, std_msgs, std_srvs, QosProfile};
 use serde::Deserialize;
 use url::Url;
 
@@ -96,6 +96,9 @@ async fn main() -> anyhow::Result<()> {
         let _traffic_light_url = base_url
             .join("bit/recognize/traffic")
             .expect("traffic_light url error!");
+        let _traffic_light_url = base_url
+            .join("bit/recognize/traffic")
+            .expect("traffic_light url error!");
 
         let mut recognize_plate_srv = node
             .create_service::<nanodesu_msgs::srv::RecognizePlate::Service>(
@@ -127,12 +130,19 @@ async fn main() -> anyhow::Result<()> {
                 QosProfile::default(),
             )?;
 
+        let mut recognize_recyclebin_srv = node
+            .create_service::<nanodesu_msgs::srv::RecognizeRecyclebin::Service>(
+                "/nanodesu_recognize/recyclebin",
+                QosProfile::default(),
+            )?;
+
         enum RecognizeReq {
             Plate(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizePlate::Service>),
             Fire(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizeFire::Service>),
             Crowds(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizeCrowds::Service>),
             TrafficLight(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizeTrafficLight::Service>),
             Bicycle(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizeBicycle::Service>),
+            Recyclebin(r2r::ServiceRequest<nanodesu_msgs::srv::RecognizeRecyclebin::Service>),
             Closed,
         }
 
@@ -155,6 +165,9 @@ async fn main() -> anyhow::Result<()> {
                     }
                     Some(req) = recognize_traffic_light_srv.next() => {
                         RecognizeReq::TrafficLight(req)
+                    }
+                    Some(req) = recognize_recyclebin_srv.next() => {
+                        RecognizeReq::Recyclebin(req)
                     }
                     else => {
                         println!("closed");
@@ -314,6 +327,61 @@ async fn main() -> anyhow::Result<()> {
                                         total: res_data.count,
                                         stand_up: res_data.stand_up_count,
                                         fall_over: res_data.fall_over_count,
+                                    })
+                                {
+                                    // TODO
+                                }
+                            }
+                        }
+                    }
+                    RecognizeReq::Recyclebin(req) => {
+                        match req_client
+                            .get(
+                                base_url
+                                    .join("/yolo/predict/recyclebin")
+                                    .expect("recyclebin_url failed"),
+                            )
+                            .send()
+                            .await
+                        {
+                            Err(_err) => {
+                                // TODO
+                            }
+                            Ok(res) => {
+                                let res: serde_json::Value = serde_json::from_str(
+                                    res.text().await.expect("text decode failed").as_str(),
+                                )
+                                .expect("json decode failed");
+                                let [red, blue, green, gray] = {
+                                    let mut states = [true; 4];
+                                    for entry in res["data"].as_array().expect("no data in json") {
+                                        let entry = entry.as_object().expect("incorrect data");
+                                        let name = entry["name"].as_str().expect("name incorrect");
+                                        match name {
+                                            "red_close" => {
+                                                states[0] = false;
+                                            }
+                                            "blue_close" => {
+                                                states[1] = false;
+                                            }
+                                            "green_close" => {
+                                                states[2] = false;
+                                            }
+                                            "gray_close" => {
+                                                states[3] = false;
+                                            }
+                                            _ => {}
+                                        }
+                                    }
+                                    states
+                                };
+                                if let Err(_err) =
+                                    req.respond(nanodesu_msgs::srv::RecognizeRecyclebin::Response {
+                                        status: "Success".to_string(),
+                                        red,
+                                        blue,
+                                        green,
+                                        gray,
                                     })
                                 {
                                     // TODO
