@@ -263,14 +263,27 @@ async fn main() -> anyhow::Result<()> {
         // light 1
         // 红绿灯还没好
         loop {
-            if recognize_client
+            let light = recognize_client
                 .recognize_traffic_light()
                 .await
                 .expect("failed")
-                .light
-                == 0
-            {
-                break;
+                .light;
+            let mut rev = 0.2;
+            match light {
+                0 => {
+                    break;
+                }
+                255 => {
+                    if rev > 0.6 {
+                        break;
+                    }
+                    nav_client
+                        .forward(params.light1_x - rev, params.grid_y[0])
+                        .await
+                        .expect("failed");
+                    rev += 0.2;
+                }
+                _ => {}
             }
         }
         nav_client.spin(0.).await.expect("failed");
@@ -363,14 +376,27 @@ async fn main() -> anyhow::Result<()> {
         // light 2
         // 红绿灯还没好
         loop {
-            if recognize_client
+            let light = recognize_client
                 .recognize_traffic_light()
                 .await
                 .expect("failed")
-                .light
-                == 0
-            {
-                break;
+                .light;
+            let mut rev = 0.2;
+            match light {
+                0 => {
+                    break;
+                }
+                255 => {
+                    if rev > 0.6 {
+                        break;
+                    }
+                    nav_client
+                        .forward(params.grid_x[1], params.building_y[0] - rev)
+                        .await
+                        .expect("failed");
+                    rev += 0.2;
+                }
+                _ => {}
             }
         }
         nav_client

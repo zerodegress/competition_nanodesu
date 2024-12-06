@@ -284,21 +284,31 @@ async fn main() -> anyhow::Result<()> {
                                 // TODO
                             }
                             Ok(res) => {
-                                let value: serde_json::Value = serde_json::from_str(
+                                if let Ok(value) = serde_json::from_str::<serde_json::Value>(
                                     res.text().await.expect("text decode failed").as_str(),
-                                )
-                                .expect("text decode failed");
-                                let is_green = value["data"]
-                                    .as_array()
-                                    .unwrap()
-                                    .iter()
-                                    .map(|x| x.as_object().unwrap()["name"].as_str().unwrap())
-                                    .any(|x| x == "green-light");
-                                req.respond(nanodesu_msgs::srv::RecognizeTrafficLight::Response {
-                                    status: "Success".to_string(),
-                                    light: if is_green { 0 } else { 2 },
-                                })
-                                .expect("failed");
+                                ) {
+                                    let is_green = value["data"]
+                                        .as_array()
+                                        .unwrap()
+                                        .iter()
+                                        .map(|x| x.as_object().unwrap()["name"].as_str().unwrap())
+                                        .any(|x| x == "green-light");
+                                    req.respond(
+                                        nanodesu_msgs::srv::RecognizeTrafficLight::Response {
+                                            status: "Success".to_string(),
+                                            light: if is_green { 0 } else { 2 },
+                                        },
+                                    )
+                                    .expect("failed");
+                                } else {
+                                    req.respond(
+                                        nanodesu_msgs::srv::RecognizeTrafficLight::Response {
+                                            status: "Error".to_string(),
+                                            light: 255,
+                                        },
+                                    )
+                                    .expect("failed");
+                                }
                             }
                         }
                     }
