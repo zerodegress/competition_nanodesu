@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use futures::StreamExt;
-use r2r::{nanodesu_msgs, std_msgs, std_srvs, QosProfile};
+use r2r::{nanodesu_msgs, QosProfile};
 use serde::Deserialize;
 use url::Url;
 
@@ -174,7 +174,7 @@ async fn main() -> anyhow::Result<()> {
                         RecognizeReq::Closed
                     }
                 };
-                println!("req recv");
+                // println!("req recv");
                 match req {
                     RecognizeReq::Plate(req) => {
                         match req_client.get(plate_url.clone()).send().await {
@@ -239,7 +239,7 @@ async fn main() -> anyhow::Result<()> {
                         }
                     }
                     RecognizeReq::Crowds(req) => {
-                        println!("recognizing crowds");
+                        // println!("recognizing crowds");
                         match req_client.get(crowds_url.clone()).send().await {
                             Err(err) => {
                                 r2r::log_error!(&logger, "recognizing failed: {}", err);

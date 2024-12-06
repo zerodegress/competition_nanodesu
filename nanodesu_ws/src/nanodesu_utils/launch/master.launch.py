@@ -39,10 +39,16 @@ def generate_launch_description():
         name='run_master', default_value='false', description='run master immediately'
     )
     nav_params_file_declare = DeclareLaunchArgument(
-        name='nav_params_file', default_value='', description='params_file'
+        name='nav_params_file',
+        default_value=str(
+            get_package_share_path('nanodesu_utils') / 'params' / 'navigation_server.yaml'
+        ),
+        description='params_file',
     )
     master_params_file_declare = DeclareLaunchArgument(
-        name='master_params_file', default_value='', description='params_file'
+        name='master_params_file',
+        default_value=str(get_package_share_path('nanodesu_utils') / 'params' / 'master.yaml'),
+        description='params_file',
     )
 
     map = LaunchConfiguration('map')
@@ -216,15 +222,7 @@ def generate_launch_description():
                 package='nanodesu_rust',
                 executable='navigation_server',
                 output='screen',
-                parameters=[
-                    str(
-                        get_package_share_path('nanodesu_utils')
-                        / 'params'
-                        / 'navigation_server.yaml'
-                    )
-                    if nav_params_file == ''
-                    else nav_params_file
-                ],
+                parameters=[nav_params_file],
             ),
             Node(
                 package='nanodesu_rust',
@@ -255,11 +253,7 @@ def generate_launch_description():
                         package='nanodesu_rust',
                         executable='master',
                         output='screen',
-                        parameters=[
-                            str(get_package_share_path('nanodesu_utils') / 'params' / 'master.yaml')
-                            if master_params_file == ''
-                            else master_params_file
-                        ],
+                        parameters=[master_params_file],
                     ),
                 ],
             ),

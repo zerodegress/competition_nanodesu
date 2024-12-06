@@ -76,13 +76,13 @@ impl NavigationServer {
                     diff
                 }
             };
-            println!("diff: {}", diff);
+            // println!("diff: {}", diff);
             if diff.abs() <= self.a_tolerance {
                 self.stop().await;
                 break;
             }
             let ctrl = a_pid_controller.next_control_output(diff);
-            println!("ctrl: {}", ctrl.output);
+            // println!("ctrl: {}", ctrl.output);
             let ctrl_output =
                 ctrl.output * delta.as_secs_f64() / self.sample_duration.as_secs_f64();
 
@@ -343,7 +343,7 @@ async fn main() -> anyhow::Result<()> {
                         };
                         match state {
                             GoalState::GoalReached => {
-                                println!("goal succeed");
+                                // println!("goal succeed");
                                 goal.succeed(nanodesu_msgs::action::Navigation::Result {
                                     error_code: 0,
                                 })
