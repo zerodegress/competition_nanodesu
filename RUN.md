@@ -22,3 +22,10 @@ cd nanodesu
 # nav_params_file: 导航节点参数文件，参考nanodesu_ws/src/nanodesu_utils/params/navigation_server.yaml
 ```
 该程序为主程序，运行一次后即停止
+
+如发生紧急情况，开启一个窗口
+```bash
+cd nanodesu
+./scripts/nanodesu_run_dev.sh bash -c "ros2 topic pub /nanodesu_navigation/stop std_msgs/msg/Empty -1"
+```
+此为应急停止程序
