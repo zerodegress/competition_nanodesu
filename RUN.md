@@ -34,3 +34,23 @@ cd nanodesu
 ./scripts/nanodesu_run_dev.sh bash -c "ros2 topic pub /nanodesu_navigation/stop std_msgs/msg/Empty -1"
 ```
 此为应急停止程序
+
+如需要获取机器人坐标
+
+```bash
+cd nanodesu
+./scripts/nanodesu_run_dev.sh bash -c "ros2 topic echo /robot_pose"
+```
+
+启用ROS2 FastDDS Discovery Server
+新建一个窗口，运行：
+```bash
+fastdds discovery -i 1 -l 127.0.0.1 -p 11811
+```
+
+需要可以通过发现服务器发现的节点需要导出如下环境变量：
+```bash
+export ROS_DISCOVERY_SERVER=127.0.0.1:11811
+```
+
+地址可以不局限于127.0.0.1
